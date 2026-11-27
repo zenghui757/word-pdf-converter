@@ -4,6 +4,7 @@
 界面为浏览器（static/index.html），渲染全部在工作线程内
 通过本机 Word / WPS 引擎完成（COM 线程绑定，不跨线程使用）。
 """
+import hmac
 import json
 import os
 import queue
@@ -499,6 +500,15 @@ class _Handler(BaseHTTPRequestHandler):
                 return False
         return True
 
+    def _token_ok(self):
+        """校验写请求携带的会话令牌（X-CSRF-Token 头）。
+
+        令牌在每次启动时重新生成、只出现在页面 HTML 里，因此跨站页面拿不到；
+        同机其他本地服务即使绕过 Host/Origin 校验，也过不了这一关。
+        """
+        sent = (self.headers.get("X-CSRF-Token") or "").strip()
+        return bool(sent) and hmac.compare_digest(sent, self.app.csrf_token)
+
     def do_GET(self):
         if not self._client_allowed():
             return self._json(403, {"ok": False, "error": "拒绝非本机页面的请求"})
@@ -537,6 +547,9 @@ class _Handler(BaseHTTPRequestHandler):
         if not self._client_allowed():
             self.close_connection = True
             return self._json(403, {"ok": False, "error": "拒绝非本机页面的请求"})
+        if not self._token_ok():
+            self.close_connection = True
+            return self._json(403, {"ok": False, "error": "会话令牌无效，请刷新页面"})
         path = urlparse(self.path).path
         self._responded = False
         if path == "/api/upload":
@@ -568,6 +581,9 @@ class _Handler(BaseHTTPRequestHandler):
         if not self._client_allowed():
             self.close_connection = True
             return self._json(403, {"ok": False, "error": "拒绝非本机页面的请求"})
+        if not self._token_ok():
+            self.close_connection = True
+            return self._json(403, {"ok": False, "error": "会话令牌无效，请刷新页面"})
         path = urlparse(self.path).path
         if path.startswith("/api/files/"):
             fid = path.rsplit("/", 1)[-1]
@@ -585,6 +601,9 @@ class _Handler(BaseHTTPRequestHandler):
                 body = f.read()
         except OSError:
             return self._json(500, {"ok": False, "error": "index.html 缺失"})
+        # 注入本次会话的一次性令牌：前端随后把它放进 X-CSRF-Token 头。
+        # 页面每次请求都重新渲染，令牌不会写进磁盘，也不会被别的站点读到。
+        body = body.replace(b"__CSRF_TOKEN__", self.app.csrf_token.encode("ascii"))
         self.send_response(200)
         self.send_header("Content-Type", "text/html; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
@@ -1001,6 +1020,10 @@ class WebApp:
             ensure_output_dir(self.out_dir)
 
         self._lock = threading.Lock()
+        # 一次性会话令牌：每次启动重新生成，注入页面后由前端随写请求回传。
+        # Origin/Host 校验挡不住「同机另一个本地服务」或用户自己复制的 curl，
+        # 令牌则要求请求方必须真的读到过这个页面，把敏感接口锁在页面之内。
+        self.csrf_token = uuid.uuid4().hex
         self.files = []            # [{id, name, path, size}]
         self.tasks = {}
         self.engines_cache = None

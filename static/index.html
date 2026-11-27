@@ -428,7 +428,13 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { toast.className = "toast"; }, 2600);
   }
+  // 会话令牌：由服务端渲染页面时注入（每次启动重新生成），写请求自动带上。
+  var CSRF_TOKEN = "__CSRF_TOKEN__";
   function api(url, opts) {
+    opts = opts || {};
+    var headers = new Headers(opts.headers || {});
+    headers.set("X-CSRF-Token", CSRF_TOKEN);
+    opts.headers = headers;
     return fetch(url, opts).then(function (r) { return r.json(); });
   }
 
@@ -623,7 +629,10 @@
         fd.append("file", file, file.name);
         return fetch("/api/upload", {
           method: "POST",
-          headers: { "X-Filename": encodeURIComponent(file.name) },
+          headers: {
+            "X-Filename": encodeURIComponent(file.name),
+            "X-CSRF-Token": CSRF_TOKEN
+          },
           body: fd
         }).then(function (r) { return r.json(); });
       }).then(function (res) {
