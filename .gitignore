@@ -1,0 +1,41 @@
+# ---------- Python ----------
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+eggs/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# 虚拟环境
+.venv/
+venv/
+env/
+ENV/
+
+# ---------- 运行时产物 ----------
+# 转换任务暂存目录 / 会话目录（含用户上传的文档，绝不入库）
+stage/
+staged/
+session/
+sessions/
+tmp/
+temp/
+*.log
+
+# ---------- 编辑器 / 系统 ----------
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---------- 压缩包 ----------
+*.zip
+*.rar
+*.7z

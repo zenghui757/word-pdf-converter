@@ -1,0 +1,9 @@
+# Word PDF转换器 —— 运行时依赖
+# 全部为 Windows 平台组件；转换本身依赖本机已安装的 Microsoft Word 或 WPS 文字。
+# 安装：pip install -r requirements.txt
+
+# COM 调用 Word / WPS（engine.py、installer.py）
+pywin32>=306
+
+# PDF 合并、页面级操作（pdftools.py）
+pypdf>=3.9

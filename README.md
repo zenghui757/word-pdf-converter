@@ -1,0 +1,87 @@
+# Word PDF转换器 v3.5
+
+Windows 本机的 Word / PDF 批处理工具：**转换**、**合并**、**无损拼页**，全部在本地完成，
+渲染交给机器上已装的 Microsoft Word 或 WPS 文字，**不联网、不上传文件**。
+
+界面是本地网页（默认 `http://127.0.0.1:8790`），转换在本机后台线程执行。
+
+> 面向使用者的完整手册见 [使用说明.txt](./使用说明.txt)（安装、一键装/卸、快捷键、常见问题）。
+
+---
+
+## 功能
+
+| 能力 | 说明 |
+| --- | --- |
+| Word → PDF | `.doc/.docx/.docm/.rtf/.txt` 逐个转 PDF，队列内批量处理 |
+| 多文档合并 | 每份文档从新页开始，输出 DOCX 或 PDF |
+| PDF 合并 | 按页无损拼接，不重排版，可选生成书签与区分页角标 |
+| 多引擎 | 自动探测 Microsoft Word / WPS 文字，可手动指定 |
+| 安全落地 | 产物先进系统临时目录暂存，用户点「下载」才写入下载文件夹 |
+
+## 运行环境
+
+- Windows 10 / 11
+- Python 3.10+（实测 3.14）
+- Microsoft Word（推荐）或带 COM 组件的 WPS 文字 —— 纯 PDF 合并不需要
+
+## 快速开始
+
+```bat
+pip install -r requirements.txt
+python app.py
+```
+
+首次启动 `app.py` 会自动补装 `pywin32` / `pypdf`，装完需重启一次。
+也可双击 `一键安装.bat` 建立桌面与开始菜单快捷方式（写入 HKCU，不需要管理员权限）。
+
+## 目录结构
+
+```
+app.py          入口：依赖自检、启动服务、打开浏览器
+server.py       HTTP 服务 + 线程模型 + 任务队列 + 全部 API 路由
+engine.py       Word/WPS COM 引擎池：探测、转换、退出
+pdftools.py     PDF 合并、书签、角标、页面操作（pypdf）
+installer.py    一键安装 / 卸载：快捷方式、注册表登记
+static/         单页前端（无构建、无外部依赖）
+```
+
+线程模型：HTTP 处理器**从不直接碰 COM**，所有引擎调用投递到唯一的 `Worker` 线程，
+该线程 `CoInitialize()` 后持有引擎池 —— 规避 STA 跨线程报错。
+
+## HTTP 接口
+
+| 方法 | 路径 | 用途 |
+| --- | --- | --- |
+| GET | `/` | 前端页面 |
+| GET | `/health` | 存活探测（`app.py` 用它判断是否已有实例在跑） |
+| GET | `/api/files` | 当前队列 |
+| GET | `/api/output` | 当前输出目录 |
+| GET | `/api/engines` | 探测可用引擎 |
+| GET | `/api/install/status` | 安装状态 |
+| GET | `/api/marks` | 区分页角标设置 |
+| GET | `/api/task/<id>` | 轮询任务进度 |
+| GET | `/api/download/<task_id>/<index>` | 取暂存产物 |
+| POST | `/api/upload` | 上传（multipart 或原始字节 + `X-Filename`，上限 200MB） |
+| POST | `/api/convert` | 提交任务，`mode` 取 `each_pdf` / `merge_docx` / `merge_pdf`，返回 `task_id` |
+| POST | `/api/save` | 把暂存产物写入输出目录 |
+| POST | `/api/clear` / `/api/reorder` / `/api/marks` | 清空队列、调整顺序、保存角标设置 |
+| POST | `/api/set-output` / `/api/browse-folder` / `/api/open-output` | 输出目录管理 |
+| POST | `/api/install` / `/api/uninstall` | 一键安装 / 卸载 |
+| DELETE | `/api/files/<id>` | 移除队列文件 |
+
+## 安全设计
+
+- **只绑 `127.0.0.1`**，不对外网开放。
+- **Host / Origin 双重校验**：拒绝 Host 非本机、以及 Origin 来自外部站点或 `null` 的请求。
+  本机端口常被 DNS rebinding 与 CSRF 盯上 —— 没有这道校验，任意网页都能悄悄调用
+  `/api/install`（会提权装程序）或 `/api/clear`。
+- **上传先卡 `Content-Length` 再读**，避免声称 200MB 上限却先把超大请求读进内存。
+- 文件名一律 `basename` 后净化，扩展名与内容双向校验（`sniff_kind` 不信任后缀）。
+- 同名产物自动追加 `_2`、`_3`，不覆盖已有文件。
+
+## 已知限制
+
+- 仅 Windows：依赖 Word/WPS 的 COM 接口，无跨平台渲染方案。
+- 转换质量取决于本机 Word 版本，复杂排版（域代码、宏、嵌入对象）可能与原稿有偏差。
+- 长文档批量转换时 Word 实例会占用内存，队列过长建议分批。

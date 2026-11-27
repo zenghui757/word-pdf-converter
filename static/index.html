@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Word PDF转换器</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📄</text></svg>">
+<style>
+  :root {
+    --bg: #0d1117;
+    --panel: #161b26;
+    --panel-2: #1c2331;
+    --border: #2a3346;
+    --text: #e8edf5;
+    --text-dim: #8b96a8;
+    --accent: #10b981;
+    --accent-hover: #0ea271;
+    --danger: #ef4444;
+    --radius: 12px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Microsoft YaHei UI", "PingFang SC", system-ui, sans-serif;
+    min-height: 100vh;
+  }
+  /* ---------- 顶栏 ---------- */
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 28px;
+    border-bottom: 1px solid var(--border);
+    background: var(--panel);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 700; }
+  .brand .logo {
+    width: 30px; height: 30px; border-radius: 8px;
+    background: linear-gradient(135deg, #10b981, #0ea5e9);
+    display: flex; align-items: center; justify-content: center; font-size: 15px;
+  }
+  .engine-box { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-dim); }
+  select, input[type="text"] {
+    background: var(--panel-2); color: var(--text);
+    border: 1px solid var(--border); border-radius: 8px;
+    padding: 7px 10px; font-size: 13px; outline: none;
+  }
+  select:focus, input[type="text"]:focus { border-color: var(--accent); }
+  /* ---------- 主区 ---------- */
+  main { max-width: 980px; margin: 0 auto; padding: 28px 20px 60px; }
+  /* ---------- 拖放区 ---------- */
+  #dropzone {
+    border: 2px dashed var(--border);
+    border-radius: var(--radius);
+    background: var(--panel);
+    padding: 46px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color .15s, background .15s;
+  }
+  #dropzone:hover, #dropzone.dragover {
+    border-color: var(--accent);
+    background: var(--panel-2);
+  }
+  #dropzone .icon { font-size: 40px; margin-bottom: 10px; }
+  #dropzone .main-text { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
+  #dropzone .sub-text { font-size: 12.5px; color: var(--text-dim); }
+  /* ---------- 文件卡片 ---------- */
+  #fileGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 14px;
+    margin-top: 22px;
+  }
+  .card {
+    position: relative;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 12px 12px;
+    text-align: center;
+    cursor: grab;
+    user-select: none;
+    transition: border-color .15s, transform .15s, box-shadow .15s;
+    will-change: transform;
+  }
+  .card:active { cursor: grabbing; }
+  .card:hover { border-color: var(--accent); }
+  .card.dragging { opacity: .3; transform: scale(.96); }
+  .card.drag-over {
+    border-color: var(--accent);
+    transform: translateY(-4px) scale(1.02);
+    box-shadow: 0 8px 22px rgba(16, 185, 129, .16);
+  }
+  .card .doc-icon { font-size: 34px; }
+  .card .doc-icon.pdf { filter: hue-rotate(-30deg); }
+  .card .name {
+    font-size: 12.5px; margin-top: 8px;
+    word-break: break-all; line-height: 1.35;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+    overflow: hidden; min-height: 34px;
+  }
+  .card .size { font-size: 11px; color: var(--text-dim); margin-top: 4px; }
+  .card .del {
+    position: absolute; top: 6px; right: 8px;
+    width: 20px; height: 20px; border-radius: 50%;
+    border: none; background: transparent; color: var(--text-dim);
+    font-size: 14px; cursor: pointer; line-height: 1;
+  }
+  .card .del:hover { background: var(--danger); color: #fff; }
+  .card .order {
+    position: absolute; top: 6px; left: 8px;
+    font-size: 10.5px; color: var(--accent); font-weight: 700;
+    display: inline-block; transform-origin: 50% 50%;
+  }
+  .empty-tip { color: var(--text-dim); font-size: 13px; text-align: center; padding: 26px 0; }
+  /* ---------- 安装 / 卸载 ---------- */
+  #installRow {
+    margin-top: 18px;
+    display: flex; align-items: center; flex-wrap: wrap; gap: 10px;
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 12px 16px;
+    font-size: 13px; color: var(--text-dim);
+  }
+  #installRow .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--text-dim); flex-shrink: 0;
+  }
+  #installRow .dot.on { background: var(--accent); }
+  #installRow #installState { color: var(--text); }
+  #installRow .spacer { flex: 1; }
+  .btn-mini.danger:hover { border-color: var(--danger); color: var(--danger); }
+  .btn-mini:disabled { opacity: .5; cursor: default; }
+  .btn-mini:disabled:hover { border-color: var(--border); color: var(--text); }
+  #installLog {
+    margin-top: 8px; padding: 12px 16px;
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 12px; line-height: 1.75; color: var(--text);
+    white-space: pre-wrap; word-break: break-all;
+    max-height: 280px; overflow: auto;
+  }
+  /* ---------- 输出目录 ---------- */
+  #outRow {
+    margin-top: 16px; display: flex; align-items: center; gap: 8px;
+    font-size: 13px;
+  }
+  #outRow .out-label { color: var(--text-dim); white-space: nowrap; }
+  #outRow input {
+    flex: 1; min-width: 0;
+    background: var(--panel); color: var(--text);
+    border: 1px solid var(--border); border-radius: 8px;
+    padding: 7px 10px; font-size: 12.5px; outline: none;
+  }
+  #outRow input:focus { border-color: var(--accent); }
+  /* ---------- 操作栏 ---------- */
+  #toolbar {
+    margin-top: 24px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 14px;
+  }
+  #toolbar .toolbar-row2 {
+    flex: 1 0 100%;
+    display: flex; align-items: center; flex-wrap: wrap; gap: 12px 14px;
+    padding-top: 2px;
+    border-top: 1px dashed var(--border);
+  }
+  #toolbar .toolbar-row2 > * { flex-shrink: 0; }
+  #toolbar .toolbar-row2 .switch,
+  #toolbar .toolbar-row2 .field { white-space: nowrap; }
+  .switch { display: flex; align-items: center; gap: 7px; font-size: 13.5px; cursor: pointer; }
+  .switch.disabled { opacity: .38; pointer-events: none; }
+  .switch input { accent-color: var(--accent); width: 15px; height: 15px; cursor: pointer; }
+  .field { display: flex; align-items: center; gap: 7px; font-size: 13px; color: var(--text-dim); }
+  .field input[type="text"] { width: 200px; }
+  .field.disabled { opacity: .38; pointer-events: none; }
+  #btnGo {
+    margin-left: auto;
+    white-space: nowrap;
+    background: var(--accent); color: #04110c;
+    border: none; border-radius: 9px;
+    padding: 10px 26px; font-size: 14px; font-weight: 700;
+    cursor: pointer; transition: background .15s;
+  }
+  #btnGo:hover:not(:disabled) { background: var(--accent-hover); }
+  #btnGo:disabled { opacity: .5; cursor: not-allowed; }
+  /* ---------- 进度 ---------- */
+  #progressBox { margin-top: 18px; display: none; }
+  #progressBox .bar-wrap {
+    height: 8px; background: var(--panel-2);
+    border-radius: 99px; overflow: hidden;
+  }
+  #progressBar {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, var(--accent), #0ea5e9);
+    transition: width .3s;
+  }
+  #progressMsg { font-size: 12.5px; color: var(--text-dim); margin-top: 7px; }
+  /* ---------- 结果 ---------- */
+  #resultBox {
+    margin-top: 20px; display: none;
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 18px 20px;
+  }
+  #resultBox h3 { font-size: 14.5px; margin-bottom: 12px; }
+  .out-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px; background: var(--panel-2);
+    border-radius: 9px; margin-bottom: 8px; font-size: 13px;
+  }
+  .out-item .path { color: var(--text-dim); font-size: 11.5px; margin-left: auto; }
+  .out-item .size { color: var(--text-dim); font-size: 11.5px; }
+  .out-item .saved {
+    margin-left: auto; color: var(--accent); font-size: 11.5px;
+    max-width: 58%; word-break: break-all; line-height: 1.4;
+  }
+  .out-item .saved:empty { display: none; }
+  .out-item button:disabled { opacity: .55; cursor: default; border-color: var(--border); color: var(--text-dim); }
+  #resultNote {
+    font-size: 12.5px; color: var(--text);
+    background: var(--panel-2); border-radius: 8px;
+    padding: 10px 12px; margin-bottom: 12px; line-height: 1.6;
+  }
+  #resultNote .dim { color: var(--text-dim); font-size: 11.5px; }
+  .btn-mini {
+    background: var(--panel); color: var(--text);
+    border: 1px solid var(--border); border-radius: 7px;
+    padding: 5px 12px; font-size: 12px; cursor: pointer;
+    text-decoration: none; white-space: nowrap;
+  }
+  .btn-mini:hover { border-color: var(--accent); color: var(--accent); }
+  #resultActions { margin-top: 12px; display: flex; gap: 10px; }
+  .toast {
+    position: fixed; left: 50%; top: 24px; transform: translateX(-50%);
+    background: var(--panel-2); border: 1px solid var(--border);
+    color: var(--text); padding: 10px 18px; border-radius: 9px;
+    font-size: 13px; opacity: 0; transition: opacity .25s; pointer-events: none;
+    z-index: 99;
+  }
+  .toast.show { opacity: 1; }
+  .toast.error { border-color: var(--danger); color: #fca5a5; }
+  footer {
+    text-align: center; color: var(--text-dim);
+    font-size: 11.5px; padding: 18px 0 26px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand"><span class="logo">📄</span>Word PDF转换器</div>
+  <div class="engine-box">
+    <span>渲染引擎</span>
+    <select id="engineSelect"><option value="">检测中…</option></select>
+  </div>
+</header>
+
+<main>
+  <!-- 拖放区 -->
+  <div id="dropzone">
+    <div class="icon">📥</div>
+    <div class="main-text">将 Word / PDF 文件拖放到此处</div>
+    <div class="sub-text">或 点击选择文件 · 支持 .doc / .docx / .docm / .rtf / .txt / .pdf</div>
+    <input type="file" id="fileInput" multiple accept=".doc,.docx,.docm,.rtf,.txt,.pdf"
+           style="display:none">
+  </div>
+
+  <!-- 文件队列 -->
+  <div id="fileGrid"></div>
+  <div class="empty-tip" id="emptyTip">队列为空 · 拖入文件后可拖动卡片调整合并顺序</div>
+
+  <!-- 输出目录 -->
+  <div id="outRow">
+    <span class="out-label">输出目录</span>
+    <input type="text" id="outDirInput" spellcheck="false"
+           placeholder="默认：下载文件夹">
+    <button class="btn-mini" id="btnBrowseOut" title="打开文件管理器选择文件夹">浏览…</button>
+    <button class="btn-mini" id="btnApplyOut">应用</button>
+    <button class="btn-mini" id="btnResetOut" title="恢复默认（下载文件夹）">默认</button>
+  </div>
+
+  <!-- 操作栏 -->
+  <div id="toolbar">
+    <label class="switch" title="取消勾选则队列中每个文件单独转为 PDF">
+      <input type="checkbox" id="mergeCheck" checked> 合并为一份
+    </label>
+    <button class="btn-mini" id="btnClear" title="移除队列中全部文件">清空队列</button>
+    <div class="field" id="nameField">
+      <span>名称</span>
+      <input type="text" id="nameInput" placeholder="留空 = 第一个文件名">
+    </div>
+    <div class="field" id="typeField">
+      <span>类型</span>
+      <select id="typeSelect">
+        <option value="docx">DOCX（仅合并）</option>
+        <option value="pdf" selected>PDF（合并后转换）</option>
+      </select>
+    </div>
+    <div class="toolbar-row2">
+      <label class="switch" id="dotField"
+             title="合并后按源文件序号在页面角落打小黑点：奇数文件 1 点；偶数文件按「规则」决定打 3 点或不打点。仅“合并为 PDF”时生效。">
+        <input type="checkbox" id="dotCheck" checked> 区分点
+      </label>
+      <div class="field" id="dotSchemeField"
+           title="打点规则：奇数文件恒为 1 点；偶数文件可打 3 点（防漏印）或者完全不打点">
+        <span>规则</span>
+        <select id="dotScheme">
+          <option value="odd1_even0" selected>奇数 1 点 · 偶数不标记</option>
+          <option value="odd1_even3">奇数 1 点 · 偶数 3 点</option>
+        </select>
+      </div>
+      <div class="field" id="dotPosField" title="区分点所在角落（按竖版纸张）">
+        <select id="dotPos">
+          <option value="bl" selected>左下角</option>
+          <option value="br">右下角</option>
+          <option value="tl">左上角</option>
+          <option value="tr">右上角</option>
+        </select>
+      </div>
+      <div class="field" id="dotSizeField"
+           title="点的物理大小（毫米）。600dpi 下 0.085mm≈2×2 像素，0.13mm≈3×3，0.17mm≈4×4，0.25mm≈6×6，0.34mm≈8×8">
+        <span>大小</span>
+        <select id="dotSize">
+          <option value="0.085" selected>0.085mm（2像素）</option>
+          <option value="0.13">0.13mm（3像素）</option>
+          <option value="0.17">0.17mm（4像素）</option>
+          <option value="0.25">0.25mm（6像素）</option>
+          <option value="0.34">0.34mm（8像素）</option>
+        </select>
+      </div>
+      <div class="field" id="dotInsetField"
+           title="区分点距纸张边缘的距离（毫米）。太靠近纸边可能落入打印机不可打印区，默认 6mm">
+        <span>边距</span>
+        <select id="dotInset">
+          <option value="4">4mm</option>
+          <option value="6" selected>6mm</option>
+          <option value="8">8mm</option>
+          <option value="10">10mm</option>
+          <option value="12">12mm</option>
+          <option value="15">15mm</option>
+          <option value="20">20mm</option>
+        </select>
+      </div>
+      <div class="field" id="dotLandField"
+           title="横向页面转成竖版的方向（打印统一按 A4 竖版出纸，点位固定在纸上的同一位置）">
+        <span>横向页</span>
+        <select id="dotLand">
+          <option value="ccw" selected>逆时针转竖版</option>
+          <option value="cw">顺时针转竖版</option>
+        </select>
+      </div>
+      <button id="btnGo">合并为 PDF</button>
+    </div>
+  </div>
+
+  <!-- 一键安装 / 一键卸载 -->
+  <div id="installRow">
+    <span class="dot" id="installDot"></span>
+    <span id="installState">正在检查安装状态…</span>
+    <span class="spacer"></span>
+    <button class="btn-mini" id="btnInstall"
+            title="创建桌面与开始菜单快捷方式，并登记到「控制面板 → 程序和功能」">一键安装</button>
+    <button class="btn-mini danger" id="btnUninstall"
+            title="删除快捷方式、系统登记项与配置缓存">一键卸载</button>
+  </div>
+  <div id="installLog" style="display:none"></div>
+
+  <!-- 进度 -->
+  <div id="progressBox">
+    <div class="bar-wrap"><div id="progressBar"></div></div>
+    <div id="progressMsg"></div>
+  </div>
+
+  <!-- 结果 -->
+  <div id="resultBox">
+    <h3 id="resultTitle">✅ 转换完成 · 文件已暂存</h3>
+    <div id="resultNote"></div>
+    <div id="outList"></div>
+    <div id="resultActions">
+      <button class="btn-mini" id="btnSaveAll">全部下载</button>
+      <button class="btn-mini" id="btnOpenDir">打开输出文件夹</button>
+    </div>
+  </div>
+
+  <footer>Word 渲染由本机引擎完成 · PDF 合并不经引擎、无损按页拼接 · 转换完成后先暂存，点击“下载”才保存到上方目录（默认下载文件夹）· v3.5</footer>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  "use strict";
+  var files = [];          // [{id, name, size}]
+  var busy = false;
+  var dragId = null;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var dropzone = $("dropzone"), fileInput = $("fileInput"),
+      fileGrid = $("fileGrid"), emptyTip = $("emptyTip"),
+      mergeCheck = $("mergeCheck"), nameInput = $("nameInput"),
+      nameField = $("nameField"), typeField = $("typeField"),
+      typeSelect = $("typeSelect"), btnGo = $("btnGo"),
+      dotField = $("dotField"), dotCheck = $("dotCheck"),
+      dotScheme = $("dotScheme"), dotSchemeField = $("dotSchemeField"),
+      dotPos = $("dotPos"), dotPosField = $("dotPosField"),
+      dotSize = $("dotSize"), dotSizeField = $("dotSizeField"),
+      dotInset = $("dotInset"), dotInsetField = $("dotInsetField"),
+      dotLand = $("dotLand"), dotLandField = $("dotLandField"),
+      progressBox = $("progressBox"), progressBar = $("progressBar"),
+      progressMsg = $("progressMsg"), resultBox = $("resultBox"),
+      outList = $("outList"), engineSelect = $("engineSelect"),
+      btnSaveAll = $("btnSaveAll"), toast = $("toast");
+  var currentTask = null;   // 最近一次完成的任务（暂存结果）
+
+  // ---------- 工具 ----------
+  function fmtSize(n) {
+    if (n < 1024) return n + " B";
+    if (n < 1048576) return (n / 1024).toFixed(1) + " KB";
+    return (n / 1048576).toFixed(1) + " MB";
+  }
+  var toastTimer = null;
+  function showToast(msg, isErr) {
+    toast.textContent = msg;
+    toast.className = "toast show" + (isErr ? " error" : "");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toast.className = "toast"; }, 2600);
+  }
+  function api(url, opts) {
+    return fetch(url, opts).then(function (r) { return r.json(); });
+  }
+
+  // ---------- 引擎下拉 ----------
+  function loadEngines() {
+    api("/api/engines").then(function (res) {
+      engineSelect.innerHTML = "";
+      if (res.ok && res.engines && res.engines.length) {
+        res.engines.forEach(function (e) {
+          var opt = document.createElement("option");
+          opt.value = e.id;
+          opt.textContent = e.name + " " + e.version;
+          engineSelect.appendChild(opt);
+        });
+      } else {
+        var opt = document.createElement("option");
+        opt.value = "";
+        opt.textContent = "未检测到可用引擎";
+        engineSelect.appendChild(opt);
+      }
+    }).catch(function () {
+      engineSelect.innerHTML = '<option value="">引擎检测失败</option>';
+    });
+  }
+
+  // ---------- 渲染文件卡片 ----------
+  // 排序动画：先记下卡片旧位置，重排后再让每张卡片从旧位置滑到新位置
+  // （被拖动的那张略微放大归位，其余卡片顺势让位）。
+  var REDUCED_MOTION = !!(window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+  function snapshotCards() {
+    var map = {};
+    Array.prototype.forEach.call(fileGrid.children, function (el) {
+      if (el.classList.contains("card")) {
+        map[el.dataset.id] = el.getBoundingClientRect();
+      }
+    });
+    return map;
+  }
+
+  function animateCards(before, heroId) {
+    if (REDUCED_MOTION || !before) return;
+    Array.prototype.forEach.call(fileGrid.children, function (el) {
+      if (!el.classList.contains("card")) return;
+      var old = before[el.dataset.id];
+      if (!old) {
+        // 新加入的卡片：淡入 + 轻微放大
+        if (el.animate) {
+          el.animate([
+            { opacity: 0, transform: "scale(.86)" },
+            { opacity: 1, transform: "scale(1)" }
+          ], { duration: 230, easing: "cubic-bezier(.2,.8,.3,1)" });
+        }
+        return;
+      }
+      var now = el.getBoundingClientRect();
+      var dx = old.left - now.left;
+      var dy = old.top - now.top;
+      if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+      if (!el.animate) return;
+      var isHero = heroId && el.dataset.id === heroId;
+      el.animate([
+        { transform: "translate(" + dx + "px," + dy + "px)" +
+                    (isHero ? " scale(.95)" : "") },
+        { transform: "translate(0px,0px) scale(1)" }
+      ], {
+        duration: isHero ? 360 : 300,
+        easing: "cubic-bezier(.22,.61,.36,1)"
+      });
+      // 被拖动卡片的序号轻微弹一下，提示新的顺序
+      var order = el.querySelector(".order");
+      if (isHero && order && order.animate) {
+        order.animate([
+          { transform: "scale(1.6)", opacity: .35 },
+          { transform: "scale(1)", opacity: 1 }
+        ], { duration: 420, easing: "ease-out" });
+      }
+    });
+  }
+
+  function render(before, heroId) {
+    fileGrid.innerHTML = "";
+    emptyTip.style.display = files.length ? "none" : "block";
+    files.forEach(function (f, idx) {
+      var card = document.createElement("div");
+      card.className = "card";
+      card.draggable = true;
+      card.dataset.id = f.id;
+      card.innerHTML =
+        '<span class="order">' + (idx + 1) + '</span>' +
+        '<button class="del" title="移除">×</button>' +
+        '<div class="doc-icon' + (f.kind === "pdf" ? ' pdf' : '') + '">' +
+        (f.kind === "pdf" ? '📕' : '📄') + '</div>' +
+        '<div class="name" title="' + f.name + '">' + f.name + '</div>' +
+        '<div class="size">' + fmtSize(f.size) + '</div>';
+      card.querySelector(".del").onclick = function (ev) {
+        ev.stopPropagation();
+        removeFile(f.id);
+      };
+      // 拖动排序
+      card.addEventListener("dragstart", function (ev) {
+        dragId = f.id;
+        card.classList.add("dragging");
+        if (ev.dataTransfer) {
+          ev.dataTransfer.effectAllowed = "move";
+          try { ev.dataTransfer.setData("text/plain", f.id); } catch (e) {}
+        }
+      });
+      card.addEventListener("dragend", function () {
+        dragId = null;
+        document.querySelectorAll(".card").forEach(function (c) {
+          c.classList.remove("dragging", "drag-over");
+        });
+      });
+      card.addEventListener("dragover", function (ev) {
+        ev.preventDefault();
+        if (ev.dataTransfer) ev.dataTransfer.dropEffect = "move";
+        if (dragId && dragId !== f.id) card.classList.add("drag-over");
+      });
+      card.addEventListener("dragleave", function () {
+        card.classList.remove("drag-over");
+      });
+      card.addEventListener("drop", function (ev) {
+        ev.preventDefault();
+        card.classList.remove("drag-over");
+        if (!dragId || dragId === f.id) return;
+        var from = files.findIndex(function (x) { return x.id === dragId; });
+        var to = files.findIndex(function (x) { return x.id === f.id; });
+        if (from < 0 || to < 0) return;
+        var before = snapshotCards();
+        var movedId = dragId;
+        var moved = files.splice(from, 1)[0];
+        files.splice(to, 0, moved);
+        render(before, movedId);
+        api("/api/reorder", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ids: files.map(function (x) { return x.id; }) })
+        });
+      });
+      fileGrid.appendChild(card);
+    });
+    updateGoButton();
+    animateCards(before, heroId);
+  }
+
+  function hasPdfFile() {
+    return files.some(function (f) { return f.kind === "pdf"; });
+  }
+
+  function updateGoButton() {
+    var merging = mergeCheck.checked;
+    var hasPdf = hasPdfFile();
+    nameField.classList.toggle("disabled", !merging);
+    typeField.classList.toggle("disabled", !merging);
+    // 队列中含 PDF 时不允许输出 DOCX（PDF 无法反向合并为 Word 文档）
+    typeSelect.options[0].disabled = hasPdf;
+    if (hasPdf && typeSelect.value === "docx") {
+      typeSelect.value = "pdf";
+      showToast("队列中包含 PDF，输出类型已切换为 PDF", true);
+    }
+    // 区分点只对“合并为 PDF”有意义（DOCX 出的是 Word 文件，不打点）
+    var dotsOn = merging && typeSelect.value === "pdf";
+    dotField.classList.toggle("disabled", !dotsOn);
+    dotSchemeField.classList.toggle("disabled", !dotsOn);
+    dotPosField.classList.toggle("disabled", !dotsOn);
+    dotSizeField.classList.toggle("disabled", !dotsOn);
+    dotInsetField.classList.toggle("disabled", !dotsOn);
+    dotLandField.classList.toggle("disabled", !dotsOn);
+    dotField.title = dotsOn
+      ? "合并后按源文件序号在页面角落打小黑点：第 1、3、5… 个文件 1 点，" +
+        "第 2、4、6… 个文件 3 点"
+      : "仅“合并为一份 + 类型 PDF”时可用";
+    btnGo.textContent = merging
+      ? (typeSelect.value === "pdf" ? "合并为 PDF" : "合并为 DOCX")
+      : "全部转为 PDF";
+    if (!merging && hasPdf && files.length &&
+        files.every(function (f) { return f.kind === "pdf"; })) {
+      btnGo.textContent = "全部转出 PDF（拷贝）";
+    }
+  }
+
+  // ---------- 文件操作 ----------
+  function uploadFiles(fileList) {
+    var arr = Array.from(fileList);
+    if (!arr.length) return;
+    var chain = Promise.resolve();
+    arr.forEach(function (file) {
+      chain = chain.then(function () {
+        var fd = new FormData();
+        fd.append("file", file, file.name);
+        return fetch("/api/upload", {
+          method: "POST",
+          headers: { "X-Filename": encodeURIComponent(file.name) },
+          body: fd
+        }).then(function (r) { return r.json(); });
+      }).then(function (res) {
+        if (res.ok && res.file) {
+          var before = snapshotCards();
+          files.push(res.file);
+          render(before, res.file.id);
+        } else {
+          showToast(res.error || ("上传失败：" + file.name), true);
+        }
+      });
+    });
+  }
+
+  function removeFile(id) {
+    api("/api/files/" + id, { method: "DELETE" }).then(function (res) {
+      if (res.ok) {
+        var before = snapshotCards();
+        files = files.filter(function (f) { return f.id !== id; });
+        render(before);
+      } else {
+        showToast(res.error || "移除失败", true);
+      }
+    });
+  }
+
+  // ---------- 拖放区 ----------
+  dropzone.addEventListener("click", function () { fileInput.click(); });
+  fileInput.addEventListener("change", function () {
+    uploadFiles(fileInput.files);
+    fileInput.value = "";
+  });
+  ["dragenter", "dragover"].forEach(function (ev) {
+    dropzone.addEventListener(ev, function (e) {
+      e.preventDefault();
+      dropzone.classList.add("dragover");
+    });
+  });
+  ["dragleave", "drop"].forEach(function (ev) {
+    dropzone.addEventListener(ev, function (e) {
+      e.preventDefault();
+      dropzone.classList.remove("dragover");
+    });
+  });
+  dropzone.addEventListener("drop", function (e) {
+    if (e.dataTransfer && e.dataTransfer.files.length) {
+      uploadFiles(e.dataTransfer.files);
+    }
+  });
+  // 阻止浏览器默认打开文件
+  window.addEventListener("dragover", function (e) { e.preventDefault(); });
+  window.addEventListener("drop", function (e) { e.preventDefault(); });
+
+  // ---------- 操作栏 ----------
+  mergeCheck.addEventListener("change", updateGoButton);
+  typeSelect.addEventListener("change", updateGoButton);
+
+  // ---------- 区分点设置的记住/恢复 ----------
+  function applyMarkSettings(m) {
+    if (!m) return;
+    var setVal = function (el, v) {
+      if (!el || v === undefined || v === null) return;
+      var s = String(v);
+      for (var i = 0; i < el.options.length; i++) {
+        if (el.options[i].value === s) { el.value = s; return; }
+      }
+    };
+    setVal(dotScheme, m.scheme);
+    setVal(dotPos, m.corner);
+    setVal(dotSize, m.size_mm);
+    setVal(dotInset, m.inset_mm);
+    setVal(dotLand, m.landscape);
+  }
+
+  function loadMarkSettings() {
+    api("/api/marks").then(function (res) {
+      if (res.ok && res.marks) applyMarkSettings(res.marks);
+    }).catch(function () { /* 读不到就用默认值 */ });
+  }
+
+  function saveMarksSettings() {
+    api("/api/marks", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        scheme: dotScheme.value,
+        corner: dotPos.value,
+        size_mm: parseFloat(dotSize.value),
+        inset_mm: parseFloat(dotInset.value),
+        landscape: dotLand.value
+      })
+    }).catch(function () { /* 保存失败不影响本次使用 */ });
+  }
+
+  [dotScheme, dotPos, dotSize, dotInset, dotLand].forEach(function (el) {
+    el.addEventListener("change", saveMarksSettings);
+  });
+
+  btnGo.addEventListener("click", function () {
+    if (busy) return;
+    if (!files.length) { showToast("请先添加文件", true); return; }
+    var engine = engineSelect.value;
+    // 纯 PDF 队列（单独转出/合并）不需要渲染引擎
+    var needEngine = files.some(function (f) {
+      return f.kind !== "pdf";
+    });
+    if (needEngine && !engine) { showToast("未检测到可用引擎", true); return; }
+    var mode;
+    if (!mergeCheck.checked) mode = "each_pdf";
+    else mode = typeSelect.value === "pdf" ? "merge_pdf" : "merge_docx";
+
+    busy = true;
+    btnGo.disabled = true;
+    currentTask = null;
+    btnSaveAll.disabled = true;
+    resultBox.style.display = "none";
+    progressBox.style.display = "block";
+    progressBar.style.width = "0%";
+    progressMsg.textContent = "任务已提交，正在启动引擎…";
+
+    api("/api/convert", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        mode: mode,
+        engine: engine,
+        name: nameInput.value,
+        marks: mode === "merge_pdf"
+          ? {
+              enabled: dotCheck.checked,
+              scheme: dotScheme.value,
+              corner: dotPos.value,
+              size_mm: parseFloat(dotSize.value),
+              inset_mm: parseFloat(dotInset.value),
+              landscape: dotLand.value
+            }
+          : { enabled: false }
+      })
+    }).then(function (res) {
+      if (!res.ok) { showToast(res.error || "任务提交失败", true); busy = false; btnGo.disabled = false; return; }
+      pollTask(res.task_id);
+    }).catch(function (e) {
+      showToast("任务提交失败：" + e, true);
+      busy = false; btnGo.disabled = false;
+    });
+  });
+
+  function pollTask(tid) {
+    var timer = setInterval(function () {
+      api("/api/task/" + tid).then(function (res) {
+        if (!res.ok || !res.task) return;
+        var t = res.task;
+        var pct = t.total ? Math.round(t.done / t.total * 100) : 0;
+        progressBar.style.width = pct + "%";
+        progressMsg.textContent = t.message || "";
+        if (t.status === "done") {
+          clearInterval(timer);
+          busy = false; btnGo.disabled = false;
+          progressBar.style.width = "100%";
+          progressMsg.textContent = "完成";
+          showResult(t);
+        } else if (t.status === "error") {
+          clearInterval(timer);
+          busy = false; btnGo.disabled = false;
+          showToast(t.error || "处理失败", true);
+          progressMsg.textContent = "失败：" + (t.error || "");
+        }
+      }).catch(function () { /* 忽略单次轮询失败 */ });
+    }, 600);
+  }
+
+  function cornerName(c) {
+    return ({ bl: "左下角", br: "右下角", tl: "左上角", tr: "右上角" })[c]
+      || "左下角";
+  }
+
+  function marksLegend(task) {
+    if (!task || !task.marks || !task.marks.enabled) return "";
+    var size = task.marks.size_mm ? String(task.marks.size_mm) : "0.085";
+    var inset = task.marks.inset_mm ? String(task.marks.inset_mm) : "6";
+    var even0 = task.marks.scheme === "odd1_even0";
+    var rule = even0
+      ? "第 1、3、5… 个文件 1 点，偶数文件不打点"
+      : "第 1、3、5… 个文件 1 点，第 2、4、6… 个文件 3 点";
+    var tail = even0
+      ? "只改奇数文件的页面，偶数文件原样保留）。"
+      : "横向页已统一转成竖版，点位固定在纸张同一位置）。";
+    return '<br><span class="dim">🔖 已按源文件序号加区分点：' + rule +
+      "（" + cornerName(task.marks.corner) + "，点大小 " + size +
+      "mm，距纸边 " + inset + "mm；" + tail + "</span>";
+  }
+
+  function showResult(task) {
+    currentTask = task;
+    outList.innerHTML = "";
+    resultNote.innerHTML =
+      "📦 文件已生成，<b>暂存在本工具中</b>（还没有保存到输出目录）。<br>" +
+      '<span class="dim">点击下方“下载”后，才会保存到：<b>' +
+      (outDirNow || "") + "</b>；暂存文件在工具退出时自动清理。</span>" +
+      marksLegend(task);
+    task.outputs.forEach(function (o, idx) {
+      var item = document.createElement("div");
+      item.className = "out-item";
+      item.innerHTML =
+        "<span>📦</span><span>" + o.name + "</span>" +
+        '<span class="size">' + fmtSize(o.size) + '</span>' +
+        '<span class="saved"></span>' +
+        '<button class="btn-mini" data-idx="' + idx + '">下载</button>';
+      var btn = item.querySelector("button");
+      btn.onclick = function () {
+        saveToOutput(task, [idx], item, btn);
+      };
+      outList.appendChild(item);
+    });
+    btnSaveAll.disabled = !task.outputs.length;
+    $("resultTitle").textContent = "✅ 转换完成 · 文件已暂存";
+    var allSaved = task.outputs.every(function (_, i) {
+      return savedPaths[task.id + ":" + i];
+    });
+    btnSaveAll.textContent = allSaved && task.outputs.length ? "已全部下载" : "全部下载";
+    resultBox.style.display = "block";
+    resultBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    // 已保存过的（重复展示时）回填状态
+    task.outputs.forEach(function (_, i) {
+      var p = savedPaths[task.id + ":" + i];
+      if (p && outList.children[i]) {
+        markSaved(outList.children[i], p);
+      }
+    });
+  }
+
+  // ---------- 下载（暂存 → 输出目录） ----------
+  var savedPaths = {};   // "taskId:index" -> 已保存的绝对路径
+
+  function markSaved(row, path) {
+    row.querySelector(".saved").textContent = "✓ 已保存：" + path;
+    var btn = row.querySelector("button");
+    if (btn) { btn.textContent = "已下载"; btn.disabled = true; }
+  }
+
+  function saveToOutput(task, indices, row, btn) {
+    if (btn) { btn.disabled = true; btn.textContent = "保存中…"; }
+    api("/api/save", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ task_id: task.id, indices: indices })
+    }).then(function (res) {
+      if (!res.ok) {
+        if (btn) { btn.disabled = false; btn.textContent = "下载"; }
+        showToast(res.error || "下载失败", true);
+        return;
+      }
+      res.saved.forEach(function (s) {
+        savedPaths[task.id + ":" + s.index] = s.path;
+        var r = row || outList.children[s.index];
+        if (r) markSaved(r, s.path);
+      });
+      if (outDirNow && res.output_dir) outDirNow = res.output_dir;
+      var notSaved = task.outputs.some(function (_, i) {
+        return !savedPaths[task.id + ":" + i];
+      });
+      btnSaveAll.disabled = false;
+      btnSaveAll.textContent = notSaved ? "全部下载" : "已全部下载";
+      $("resultTitle").textContent = notSaved
+        ? "✅ 转换完成 · 文件已暂存"
+        : "✅ 转换完成 · 已下载";
+      showToast(notSaved ? "下载完成" : "全部文件已保存到输出目录");
+      if (outDirNow) {
+        resultNote.innerHTML =
+          "✅ 已保存到：<b>" + outDirNow + "</b><br>" +
+          '<span class="dim">可点击“打开输出文件夹”查看；' +
+          "文件可直接使用，不会再自动另存到别处。</span>" +
+          marksLegend(task);
+      }
+    }).catch(function (e) {
+      if (btn) { btn.disabled = false; btn.textContent = "下载"; }
+      showToast("下载失败：" + e, true);
+    });
+  }
+
+  btnSaveAll.addEventListener("click", function () {
+    if (!currentTask) return;
+    var todo = [];
+    currentTask.outputs.forEach(function (_, i) {
+      if (!savedPaths[currentTask.id + ":" + i]) todo.push(i);
+    });
+    if (!todo.length) { showToast("全部文件都已下载"); return; }
+    saveToOutput(currentTask, todo, null, null);
+  });
+
+  $("btnOpenDir").addEventListener("click", function () {
+    api("/api/open-output", { method: "POST" }).then(function (res) {
+      if (!res.ok) showToast(res.error || "打开失败", true);
+    });
+  });
+
+  $("btnClear").addEventListener("click", function () {
+    if (busy) return;
+    api("/api/clear", { method: "POST" }).then(function (res) {
+      if (res.ok) {
+        files = [];
+        render();
+        showToast("队列已清空");
+      }
+    });
+  });
+
+  // ---------- 输出目录 ----------
+  var outDirNow = "";
+
+  function loadOutputDir() {
+    api("/api/output").then(function (res) {
+      if (res.ok) {
+        outDirInput.value = res.output_dir;
+        outDirNow = res.output_dir;
+        outDirInput.title = "当前输出目录\n默认：" + res.default_dir;
+      }
+    }).catch(function () {});
+  }
+
+  function applyOutputDir(path) {
+    api("/api/set-output", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ path: path })
+    }).then(function (res) {
+      if (res.ok) {
+        outDirInput.value = res.output_dir;
+        outDirNow = res.output_dir;
+        outDirInput.title = "当前输出目录";
+        showToast(path ? "输出目录已更新" : "已恢复默认（下载文件夹）");
+      } else {
+        showToast(res.error || "设置失败", true);
+      }
+    });
+  }
+
+  $("btnBrowseOut").addEventListener("click", function () {
+    showToast("请在弹出的对话框中选择文件夹…");
+    api("/api/browse-folder", { method: "POST" }).then(function (res) {
+      if (res.ok && res.cancelled) return;
+      if (res.ok) {
+        outDirInput.value = res.output_dir;
+        outDirNow = res.output_dir;
+        showToast("输出目录已更新");
+      } else {
+        showToast(res.error || "打开对话框失败，请手动输入路径", true);
+      }
+    }).catch(function () {
+      showToast("打开对话框失败，请手动输入路径", true);
+    });
+  });
+
+  $("btnApplyOut").addEventListener("click", function () {
+    applyOutputDir(outDirInput.value.trim());
+  });
+  $("btnResetOut").addEventListener("click", function () {
+    applyOutputDir("");
+  });
+  outDirInput.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") applyOutputDir(outDirInput.value.trim());
+  });
+
+  // ---------- 一键安装 / 一键卸载 ----------
+  var installState = $("installState"), installDot = $("installDot"),
+      installLog = $("installLog"), btnInstall = $("btnInstall"),
+      btnUninstall = $("btnUninstall");
+
+  function renderInstallStatus(st) {
+    if (!st) return;
+    var bits = [];
+    if (st.desktop_shortcut) bits.push("桌面快捷方式");
+    if (st.start_menu_shortcut) bits.push("开始菜单");
+    if (st.registry) bits.push("系统登记");
+    installState.textContent = bits.length
+      ? ("已安装 · " + bits.join(" / "))
+      : "未安装";
+    installDot.className = "dot" + (bits.length ? " on" : "");
+    btnUninstall.disabled = !bits.length;
+  }
+
+  function loadInstallStatus() {
+    api("/api/install/status").then(function (res) {
+      if (res.ok) renderInstallStatus(res.status);
+      else installState.textContent = "安装状态未知";
+    }).catch(function () {
+      installState.textContent = "安装状态未知";
+    });
+  }
+
+  function showInstallLog(lines, fallback) {
+    var text = (lines && lines.length) ? lines.join("\n") : (fallback || "");
+    installLog.textContent = text;
+    installLog.style.display = "block";
+    installLog.scrollTop = installLog.scrollHeight;
+  }
+
+  btnInstall.addEventListener("click", function () {
+    btnInstall.disabled = true;
+    btnUninstall.disabled = true;
+    showInstallLog(["正在安装…"], "");
+    api("/api/install", { method: "POST" }).then(function (res) {
+      showInstallLog(res.log, res.error || "");
+      if (res.ok) {
+        renderInstallStatus(res.status);
+        showToast("安装完成");
+      } else {
+        showToast("安装未完全成功，请查看日志", true);
+      }
+    }).catch(function (e) {
+      showInstallLog([], "安装失败：" + e);
+      showToast("安装失败", true);
+    }).then(function () {
+      btnInstall.disabled = false;
+      loadInstallStatus();
+    });
+  });
+
+  btnUninstall.addEventListener("click", function () {
+    if (!window.confirm(
+      "确定要卸载吗？\n\n" +
+      "将删除：桌面 / 开始菜单快捷方式、系统卸载登记项、配置与缓存。\n" +
+      "程序文件与 Python 依赖会保留（要彻底删除，请关掉程序后运行" +
+      "「一键卸载.bat」）。")) return;
+    btnInstall.disabled = true;
+    btnUninstall.disabled = true;
+    showInstallLog(["正在卸载…"], "");
+    api("/api/uninstall", { method: "POST" }).then(function (res) {
+      showInstallLog(res.log, res.error || "");
+      if (res.ok) {
+        renderInstallStatus(res.status);
+        showToast("已卸载");
+      } else {
+        showToast("卸载未完全成功，请查看日志", true);
+      }
+    }).catch(function (e) {
+      showInstallLog([], "卸载失败：" + e);
+      showToast("卸载失败", true);
+    }).then(function () {
+      btnInstall.disabled = false;
+      loadInstallStatus();
+    });
+  });
+
+  // ---------- 启动 ----------
+  loadEngines();
+  loadOutputDir();
+  loadMarkSettings();
+  loadInstallStatus();
+  render();
+})();
+</script>
+</body>
+</html>
