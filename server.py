@@ -513,6 +513,8 @@ class _Handler(BaseHTTPRequestHandler):
         if not self._client_allowed():
             return self._json(403, {"ok": False, "error": "拒绝非本机页面的请求"})
         path = urlparse(self.path).path
+        if path.startswith("/static/"):
+            return self._serve_static(path[len("/static/"):])
         if path == "/" or path == "/index.html":
             return self._serve_index()
         if path == "/api/files":
@@ -594,6 +596,25 @@ class _Handler(BaseHTTPRequestHandler):
         return self._json(404, {"ok": False, "error": "not found"})
 
     # ------------------------------------------------------------------
+    def _serve_static(self, rel):
+        """只读静态目录内的前端资源（i18n 脚本等），拒绝路径穿越。"""
+        base = os.path.abspath(self.app.static_dir)
+        target = os.path.abspath(os.path.join(base, rel))
+        if not target.startswith(base + os.sep) or not os.path.isfile(target):
+            return self._json(404, {"ok": False, "error": "not found"})
+        ctype = "application/javascript; charset=utf-8" if target.endswith(".js") else "application/octet-stream"
+        try:
+            with open(target, "rb") as f:
+                body = f.read()
+        except OSError:
+            return self._json(404, {"ok": False, "error": "not found"})
+        self.send_response(200)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self._write(body)
+
     def _serve_index(self):
         html_path = os.path.join(self.app.static_dir, "index.html")
         try:

@@ -246,6 +246,27 @@
     text-align: center; color: var(--text-dim);
     font-size: 11.5px; padding: 18px 0 26px;
   }
+
+  /* ---------- 多语言防溢出（长译文不撑破按钮 / 浮层） ---------- */
+  body { overflow-wrap: break-word; -webkit-text-size-adjust: 100%; }
+  header { flex-wrap: wrap; gap: 10px; }
+  .brand { min-width: 0; }
+  .engine-box { flex-wrap: wrap; min-width: 0; max-width: 100%; }
+  .engine-box select { max-width: 100%; }
+  select, input, button { max-width: 100%; }
+  #toolbar .toolbar-row2 > * { flex-shrink: 1; min-width: 0; }
+  #toolbar .toolbar-row2 .switch,
+  #toolbar .toolbar-row2 .field { white-space: normal; }
+  #outRow { flex-wrap: wrap; }
+  #outRow .out-label { white-space: normal; }
+  .out-item { flex-wrap: wrap; }
+  .out-item .saved { max-width: 100%; word-break: break-word; }
+  .toast {
+    max-width: calc(100vw - 28px);
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: center;
+  }
 </style>
 </head>
 <body>
@@ -255,6 +276,8 @@
   <div class="engine-box">
     <span>渲染引擎</span>
     <select id="engineSelect"><option value="">检测中…</option></select>
+    <span>🌐</span>
+    <select id="langSelect" aria-label="Language" data-i18n-skip></select>
   </div>
 </header>
 
@@ -390,6 +413,8 @@
 
 <div class="toast" id="toast"></div>
 
+<script src="/static/i18n-zh-tw.js"></script>
+<script src="/static/i18n.js"></script>
 <script>
 (function () {
   "use strict";
