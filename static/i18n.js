@@ -18,7 +18,7 @@
   var STORAGE_KEY = 'wpc_lang';
 
   var EN = {
-    'Word PDF转换器': '📄 Word PDF Converter',
+    'Word PDF转换器': 'Word PDF Converter',
     '渲染引擎': 'Engine',
     '检测中…': 'Detecting…',
     '将 Word / PDF 文件拖放到此处': 'Drop Word / PDF files here',
@@ -56,7 +56,7 @@
     '正在检查安装状态…': 'Checking install status…',
     '一键安装': 'Install',
     '一键卸载': 'Uninstall',
-    '✅ 转换完成 · 文件已暂存': '✅ Done · files staged',
+    '转换完成 · 文件已暂存': 'Done · files staged',
     '全部下载': 'Download all',
     '打开输出文件夹': 'Open output folder',
     'Word 渲染由本机引擎完成 · PDF 合并不经引擎、无损按页拼接 · 转换完成后先暂存，点击“下载”才保存到上方目录（默认下载文件夹）· v3.5':
@@ -128,7 +128,7 @@
   };
 
   var JA = {
-    'Word PDF转换器': '📄 Word PDF 変換',
+    'Word PDF转换器': 'Word PDF 変換',
     '渲染引擎': 'エンジン',
     '检测中…': '検出中…',
     '将 Word / PDF 文件拖放到此处': 'Word / PDF ファイルをここにドロップ',
@@ -166,7 +166,7 @@
     '正在检查安装状态…': 'インストール状態を確認中…',
     '一键安装': 'インストール',
     '一键卸载': 'アンインストール',
-    '✅ 转换完成 · 文件已暂存': '✅ 完了 · ファイルを一時保存',
+    '转换完成 · 文件已暂存': '完了 · ファイルを一時保存',
     '全部下载': 'すべてダウンロード',
     '打开输出文件夹': '出力フォルダーを開く',
     'Word 渲染由本机引擎完成 · PDF 合并不经引擎、无损按页拼接 · 转换完成后先暂存，点击“下载”才保存到上方目录（默认下载文件夹）· v3.5':
@@ -238,7 +238,7 @@
   };
 
   var KO = {
-    'Word PDF转换器': '📄 Word PDF 변환기',
+    'Word PDF转换器': 'Word PDF 변환기',
     '渲染引擎': '엔진',
     '检测中…': '감지 중…',
     '将 Word / PDF 文件拖放到此处': 'Word / PDF 파일을 여기로 끌어다 놓으세요',
@@ -276,7 +276,7 @@
     '正在检查安装状态…': '설치 상태 확인 중…',
     '一键安装': '설치',
     '一键卸载': '제거',
-    '✅ 转换完成 · 文件已暂存': '✅ 완료 · 파일이 임시 보관됨',
+    '转换完成 · 文件已暂存': '완료 · 파일이 임시 보관됨',
     '全部下载': '모두 다운로드',
     '打开输出文件夹': '출력 폴더 열기',
     'Word 渲染由本机引擎完成 · PDF 合并不经引擎、无损按页拼接 · 转换完成后先暂存，点击“下载”才保存到上方目录（默认下载文件夹）· v3.5':
@@ -348,7 +348,7 @@
   };
 
   var ES = {
-    'Word PDF转换器': '📄 Convertidor Word PDF',
+    'Word PDF转换器': 'Convertidor Word PDF',
     '渲染引擎': 'Motor',
     '检测中…': 'Detectando…',
     '将 Word / PDF 文件拖放到此处': 'Arrastra aquí archivos Word / PDF',
@@ -386,7 +386,7 @@
     '正在检查安装状态…': 'Comprobando instalación…',
     '一键安装': 'Instalar',
     '一键卸载': 'Desinstalar',
-    '✅ 转换完成 · 文件已暂存': '✅ Listo · archivos en espera',
+    '转换完成 · 文件已暂存': 'Listo · archivos en espera',
     '全部下载': 'Descargar todo',
     '打开输出文件夹': 'Abrir carpeta de salida',
     'Word 渲染由本机引擎完成 · PDF 合并不经引擎、无损按页拼接 · 转换完成后先暂存，点击“下载”才保存到上方目录（默认下载文件夹）· v3.5':
@@ -458,7 +458,7 @@
   };
 
   var RU = {
-    'Word PDF转换器': '📄 Конвертер Word PDF',
+    'Word PDF转换器': 'Конвертер Word PDF',
     '渲染引擎': 'Движок',
     '检测中…': 'Определение…',
     '将 Word / PDF 文件拖放到此处': 'Перетащите сюда файлы Word / PDF',
@@ -496,7 +496,7 @@
     '正在检查安装状态…': 'Проверка установки…',
     '一键安装': 'Установить',
     '一键卸载': 'Удалить',
-    '✅ 转换完成 · 文件已暂存': '✅ Готово · файлы во временном хранилище',
+    '转换完成 · 文件已暂存': 'Готово · файлы во временном хранилище',
     '全部下载': 'Скачать всё',
     '打开输出文件夹': 'Открыть папку вывода',
     'Word 渲染由本机引擎完成 · PDF 合并不经引擎、无损按页拼接 · 转换完成后先暂存，点击“下载”才保存到上方目录（默认下载文件夹）· v3.5':
@@ -571,6 +571,13 @@
   var ZH_CN = {};
 
   var DICTS = { 'zh-CN': ZH_CN, 'zh-TW': ZH_TW, en: EN, ja: JA, ko: KO, es: ES, ru: RU };
+
+  Object.assign(EN, { '深色模式': 'Dark', '浅色模式': 'Light' });
+  Object.assign(JA, { '深色模式': 'ダーク', '浅色模式': 'ライト' });
+  Object.assign(KO, { '深色模式': '다크', '浅色模式': '라이트' });
+  Object.assign(ES, { '深色模式': 'Oscuro', '浅色模式': 'Claro' });
+  Object.assign(RU, { '深色模式': 'Тёмная', '浅色模式': 'Светлая' });
+  Object.assign(ZH_TW, { '深色模式': '深色模式', '浅色模式': '淺色模式' });
   var SUPPORTED = LANGS.map(function (l) { return l.code; });
   var PATTERNS = [
     [/^上传失败：(.+)$/, '上传失败：{x}'],

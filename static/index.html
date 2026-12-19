@@ -3,288 +3,222 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script>(function(){try{var k="wpc_theme",s=localStorage.getItem(k);if(s!=="dark"&&s!=="light"){s=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";}document.documentElement.setAttribute("data-theme",s);}catch(e){document.documentElement.setAttribute("data-theme","light");}})();</script>
+
 <title>Word PDF转换器</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📄</text></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'></text></svg>">
 <style>
   :root {
-    --bg: #0d1117;
-    --panel: #161b26;
-    --panel-2: #1c2331;
-    --border: #2a3346;
-    --text: #e8edf5;
-    --text-dim: #8b96a8;
-    --accent: #10b981;
-    --accent-hover: #0ea271;
-    --danger: #ef4444;
-    --radius: 12px;
+    color-scheme: light;
+    --bg: #f7f7f7;
+    --panel: #ffffff;
+    --panel-2: #f2f2f2;
+    --border: #e0e0e0;
+    --border-strong: #c9c9c9;
+    --text: #111111;
+    --text-dim: #555555;
+    --text-faint: #8a8a8a;
+    --accent: #111111;
+    --accent-hover: #333333;
+    --accent-ink: #ffffff;
+    --danger: #b91c1c;
+    --radius: 6px;
+  }
+  html[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #0f0f0f;
+    --panel: #161616;
+    --panel-2: #1e1e1e;
+    --border: #2a2a2a;
+    --border-strong: #3d3d3d;
+    --text: #ececec;
+    --text-dim: #a3a3a3;
+    --text-faint: #787878;
+    --accent: #f0f0f0;
+    --accent-hover: #cfcfcf;
+    --accent-ink: #111111;
+    --danger: #f08a8a;
   }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body {
     background: var(--bg);
     color: var(--text);
-    font-family: "Microsoft YaHei UI", "PingFang SC", system-ui, sans-serif;
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+      'Noto Sans', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
     min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    overflow-wrap: break-word;
+    -webkit-text-size-adjust: 100%;
   }
   /* ---------- 顶栏 ---------- */
   header {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 14px 28px;
-    border-bottom: 1px solid var(--border);
-    background: var(--panel);
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px 16px; padding: 12px 20px;
+    border-bottom: 1px solid var(--border); background: var(--panel);
   }
-  .brand { display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 700; }
-  .brand .logo {
-    width: 30px; height: 30px; border-radius: 8px;
-    background: linear-gradient(135deg, #10b981, #0ea5e9);
-    display: flex; align-items: center; justify-content: center; font-size: 15px;
-  }
-  .engine-box { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-dim); }
+  .brand { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; min-width: 0; }
+  .engine-box { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; color: var(--text-dim); max-width: 100%; min-width: 0; }
   select, input[type="text"] {
     background: var(--panel-2); color: var(--text);
-    border: 1px solid var(--border); border-radius: 8px;
-    padding: 7px 10px; font-size: 13px; outline: none;
+    border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 6px 9px; font-size: 13px; font-family: inherit; outline: none; max-width: 100%;
   }
   select:focus, input[type="text"]:focus { border-color: var(--accent); }
   /* ---------- 主区 ---------- */
-  main { max-width: 980px; margin: 0 auto; padding: 28px 20px 60px; }
+  main { max-width: 920px; margin: 0 auto; padding: 24px 20px 48px; }
   /* ---------- 拖放区 ---------- */
   #dropzone {
-    border: 2px dashed var(--border);
-    border-radius: var(--radius);
-    background: var(--panel);
-    padding: 46px 20px;
-    text-align: center;
-    cursor: pointer;
+    border: 1px dashed var(--border-strong); border-radius: var(--radius);
+    background: var(--panel); padding: 36px 20px; text-align: center; cursor: pointer;
     transition: border-color .15s, background .15s;
   }
-  #dropzone:hover, #dropzone.dragover {
-    border-color: var(--accent);
-    background: var(--panel-2);
-  }
-  #dropzone .icon { font-size: 40px; margin-bottom: 10px; }
-  #dropzone .main-text { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
-  #dropzone .sub-text { font-size: 12.5px; color: var(--text-dim); }
+  #dropzone:hover, #dropzone.dragover { border-color: var(--accent); background: var(--panel-2); }
+  #dropzone .main-text { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+  #dropzone .sub-text { font-size: 12px; color: var(--text-dim); }
   /* ---------- 文件卡片 ---------- */
-  #fileGrid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-    gap: 14px;
-    margin-top: 22px;
-  }
+  #fileGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 18px; }
   .card {
-    position: relative;
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 18px 12px 12px;
-    text-align: center;
-    cursor: grab;
-    user-select: none;
-    transition: border-color .15s, transform .15s, box-shadow .15s;
-    will-change: transform;
+    position: relative; background: var(--panel); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px 10px 10px; text-align: center;
+    cursor: grab; user-select: none; transition: border-color .15s;
   }
   .card:active { cursor: grabbing; }
-  .card:hover { border-color: var(--accent); }
-  .card.dragging { opacity: .3; transform: scale(.96); }
-  .card.drag-over {
-    border-color: var(--accent);
-    transform: translateY(-4px) scale(1.02);
-    box-shadow: 0 8px 22px rgba(16, 185, 129, .16);
-  }
-  .card .doc-icon { font-size: 34px; }
-  .card .doc-icon.pdf { filter: hue-rotate(-30deg); }
+  .card:hover { border-color: var(--border-strong); }
+  .card.dragging { opacity: .45; }
+  .card.drag-over { border-color: var(--accent); }
+  .card .doc-icon { display: none; }
   .card .name {
-    font-size: 12.5px; margin-top: 8px;
-    word-break: break-all; line-height: 1.35;
+    font-size: 12.5px; margin-top: 4px; word-break: break-all; line-height: 1.35;
     display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
     overflow: hidden; min-height: 34px;
   }
-  .card .size { font-size: 11px; color: var(--text-dim); margin-top: 4px; }
+  .card .size { font-size: 11px; color: var(--text-faint); margin-top: 2px; }
   .card .del {
-    position: absolute; top: 6px; right: 8px;
-    width: 20px; height: 20px; border-radius: 50%;
-    border: none; background: transparent; color: var(--text-dim);
+    position: absolute; top: 4px; right: 6px; width: 20px; height: 20px; border-radius: 4px;
+    border: none; background: transparent; color: var(--text-faint);
     font-size: 14px; cursor: pointer; line-height: 1;
   }
   .card .del:hover { background: var(--danger); color: #fff; }
   .card .order {
-    position: absolute; top: 6px; left: 8px;
-    font-size: 10.5px; color: var(--accent); font-weight: 700;
-    display: inline-block; transform-origin: 50% 50%;
+    position: absolute; top: 6px; left: 8px; font-size: 10.5px;
+    color: var(--text-dim); font-weight: 600; display: inline-block;
   }
-  .empty-tip { color: var(--text-dim); font-size: 13px; text-align: center; padding: 26px 0; }
+  .empty-tip { color: var(--text-faint); font-size: 13px; text-align: center; padding: 22px 0; }
   /* ---------- 安装 / 卸载 ---------- */
   #installRow {
-    margin-top: 18px;
-    display: flex; align-items: center; flex-wrap: wrap; gap: 10px;
+    margin-top: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
     background: var(--panel); border: 1px solid var(--border);
-    border-radius: var(--radius); padding: 12px 16px;
-    font-size: 13px; color: var(--text-dim);
+    border-radius: var(--radius); padding: 10px 14px; font-size: 13px; color: var(--text-dim);
   }
-  #installRow .dot {
-    width: 8px; height: 8px; border-radius: 50%;
-    background: var(--text-dim); flex-shrink: 0;
-  }
-  #installRow .dot.on { background: var(--accent); }
+  #installRow .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text-faint); flex-shrink: 0; }
+  #installRow .dot.on { background: var(--text); }
   #installRow #installState { color: var(--text); }
   #installRow .spacer { flex: 1; }
-  .btn-mini.danger:hover { border-color: var(--danger); color: var(--danger); }
-  .btn-mini:disabled { opacity: .5; cursor: default; }
-  .btn-mini:disabled:hover { border-color: var(--border); color: var(--text); }
   #installLog {
-    margin-top: 8px; padding: 12px 16px;
-    background: var(--panel); border: 1px solid var(--border);
-    border-radius: var(--radius);
-    font-family: Consolas, "Courier New", monospace;
-    font-size: 12px; line-height: 1.75; color: var(--text);
-    white-space: pre-wrap; word-break: break-all;
-    max-height: 280px; overflow: auto;
+    margin-top: 8px; padding: 10px 12px; background: var(--panel);
+    border: 1px solid var(--border); border-radius: var(--radius);
+    font-family: ui-monospace, SFMono-Regular, Consolas, 'Courier New', monospace;
+    font-size: 12px; line-height: 1.6; color: var(--text);
+    white-space: pre-wrap; word-break: break-all; max-height: 280px; overflow: auto;
   }
   /* ---------- 输出目录 ---------- */
-  #outRow {
-    margin-top: 16px; display: flex; align-items: center; gap: 8px;
-    font-size: 13px;
-  }
-  #outRow .out-label { color: var(--text-dim); white-space: nowrap; }
+  #outRow { margin-top: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; }
+  #outRow .out-label { color: var(--text-dim); white-space: normal; }
   #outRow input {
-    flex: 1; min-width: 0;
-    background: var(--panel); color: var(--text);
-    border: 1px solid var(--border); border-radius: 8px;
-    padding: 7px 10px; font-size: 12.5px; outline: none;
+    flex: 1; min-width: 160px; background: var(--panel); color: var(--text);
+    border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 6px 9px; font-size: 12.5px; outline: none;
   }
   #outRow input:focus { border-color: var(--accent); }
   /* ---------- 操作栏 ---------- */
   #toolbar {
-    margin-top: 24px;
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 16px 18px;
-    display: flex; flex-wrap: wrap; align-items: center; gap: 14px;
+    margin-top: 18px; background: var(--panel); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 14px 16px;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
   }
   #toolbar .toolbar-row2 {
-    flex: 1 0 100%;
-    display: flex; align-items: center; flex-wrap: wrap; gap: 12px 14px;
-    padding-top: 2px;
-    border-top: 1px dashed var(--border);
+    flex: 1 0 100%; display: flex; align-items: center; flex-wrap: wrap;
+    gap: 10px 14px; padding-top: 8px; border-top: 1px solid var(--border);
   }
-  #toolbar .toolbar-row2 > * { flex-shrink: 0; }
-  #toolbar .toolbar-row2 .switch,
-  #toolbar .toolbar-row2 .field { white-space: nowrap; }
-  .switch { display: flex; align-items: center; gap: 7px; font-size: 13.5px; cursor: pointer; }
-  .switch.disabled { opacity: .38; pointer-events: none; }
-  .switch input { accent-color: var(--accent); width: 15px; height: 15px; cursor: pointer; }
-  .field { display: flex; align-items: center; gap: 7px; font-size: 13px; color: var(--text-dim); }
-  .field input[type="text"] { width: 200px; }
-  .field.disabled { opacity: .38; pointer-events: none; }
+  #toolbar .toolbar-row2 > * { flex-shrink: 1; min-width: 0; }
+  .switch { display: flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer; white-space: normal; }
+  .switch.disabled { opacity: .45; pointer-events: none; }
+  .switch input { accent-color: var(--accent); width: 14px; height: 14px; cursor: pointer; }
+  .field { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-dim); white-space: normal; }
+  .field input[type="text"] { width: 180px; }
+  .field.disabled { opacity: .45; pointer-events: none; }
   #btnGo {
-    margin-left: auto;
-    white-space: nowrap;
-    background: var(--accent); color: #04110c;
-    border: none; border-radius: 9px;
-    padding: 10px 26px; font-size: 14px; font-weight: 700;
-    cursor: pointer; transition: background .15s;
+    margin-left: auto; white-space: normal;
+    background: var(--accent); color: var(--accent-ink);
+    border: 1px solid var(--accent); border-radius: var(--radius);
+    padding: 8px 20px; font-size: 13.5px; font-weight: 600; font-family: inherit; cursor: pointer;
   }
-  #btnGo:hover:not(:disabled) { background: var(--accent-hover); }
-  #btnGo:disabled { opacity: .5; cursor: not-allowed; }
+  #btnGo:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+  #btnGo:disabled { opacity: .45; cursor: not-allowed; }
   /* ---------- 进度 ---------- */
-  #progressBox { margin-top: 18px; display: none; }
-  #progressBox .bar-wrap {
-    height: 8px; background: var(--panel-2);
-    border-radius: 99px; overflow: hidden;
-  }
-  #progressBar {
-    height: 100%; width: 0%;
-    background: linear-gradient(90deg, var(--accent), #0ea5e9);
-    transition: width .3s;
-  }
-  #progressMsg { font-size: 12.5px; color: var(--text-dim); margin-top: 7px; }
+  #progressBox { margin-top: 14px; display: none; }
+  #progressBox .bar-wrap { height: 6px; background: var(--panel-2); border: 1px solid var(--border); border-radius: 99px; overflow: hidden; }
+  #progressBar { height: 100%; width: 0%; background: var(--accent); transition: width .25s; }
+  #progressMsg { font-size: 12.5px; color: var(--text-dim); margin-top: 6px; }
   /* ---------- 结果 ---------- */
   #resultBox {
-    margin-top: 20px; display: none;
-    background: var(--panel); border: 1px solid var(--border);
-    border-radius: var(--radius); padding: 18px 20px;
+    margin-top: 16px; display: none; background: var(--panel);
+    border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px;
   }
-  #resultBox h3 { font-size: 14.5px; margin-bottom: 12px; }
+  #resultBox h3 { font-size: 14px; font-weight: 600; margin-bottom: 10px; }
   .out-item {
-    display: flex; align-items: center; gap: 10px;
-    padding: 10px 12px; background: var(--panel-2);
-    border-radius: 9px; margin-bottom: 8px; font-size: 13px;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    padding: 8px 10px; background: var(--panel-2); border-radius: var(--radius);
+    margin-bottom: 6px; font-size: 13px;
   }
   .out-item .path { color: var(--text-dim); font-size: 11.5px; margin-left: auto; }
   .out-item .size { color: var(--text-dim); font-size: 11.5px; }
-  .out-item .saved {
-    margin-left: auto; color: var(--accent); font-size: 11.5px;
-    max-width: 58%; word-break: break-all; line-height: 1.4;
-  }
+  .out-item .saved { margin-left: auto; color: var(--text-dim); font-size: 11.5px; max-width: 100%; word-break: break-word; line-height: 1.4; }
   .out-item .saved:empty { display: none; }
-  .out-item button:disabled { opacity: .55; cursor: default; border-color: var(--border); color: var(--text-dim); }
   #resultNote {
-    font-size: 12.5px; color: var(--text);
-    background: var(--panel-2); border-radius: 8px;
-    padding: 10px 12px; margin-bottom: 12px; line-height: 1.6;
+    font-size: 12.5px; color: var(--text); background: var(--panel-2);
+    border-radius: var(--radius); padding: 10px 12px; margin-bottom: 10px; line-height: 1.55;
   }
   #resultNote .dim { color: var(--text-dim); font-size: 11.5px; }
   .btn-mini {
     background: var(--panel); color: var(--text);
-    border: 1px solid var(--border); border-radius: 7px;
-    padding: 5px 12px; font-size: 12px; cursor: pointer;
-    text-decoration: none; white-space: nowrap;
+    border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 5px 10px; font-size: 12px; font-family: inherit; cursor: pointer;
+    text-decoration: none; white-space: nowrap; max-width: 100%;
   }
-  .btn-mini:hover { border-color: var(--accent); color: var(--accent); }
-  #resultActions { margin-top: 12px; display: flex; gap: 10px; }
+  .btn-mini:hover { border-color: var(--accent); }
+  .btn-mini.danger:hover { border-color: var(--danger); color: var(--danger); }
+  .btn-mini:disabled { opacity: .5; cursor: default; }
+  #resultActions { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px; }
   .toast {
-    position: fixed; left: 50%; top: 24px; transform: translateX(-50%);
-    background: var(--panel-2); border: 1px solid var(--border);
-    color: var(--text); padding: 10px 18px; border-radius: 9px;
-    font-size: 13px; opacity: 0; transition: opacity .25s; pointer-events: none;
-    z-index: 99;
+    position: fixed; left: 50%; top: 20px; transform: translateX(-50%);
+    background: var(--panel); border: 1px solid var(--border-strong);
+    color: var(--text); padding: 8px 14px; border-radius: var(--radius);
+    font-size: 13px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 99;
+    max-width: calc(100vw - 28px); white-space: normal; overflow-wrap: anywhere; text-align: center;
   }
   .toast.show { opacity: 1; }
-  .toast.error { border-color: var(--danger); color: #fca5a5; }
-  footer {
-    text-align: center; color: var(--text-dim);
-    font-size: 11.5px; padding: 18px 0 26px;
-  }
-
-  /* ---------- 多语言防溢出（长译文不撑破按钮 / 浮层） ---------- */
-  body { overflow-wrap: break-word; -webkit-text-size-adjust: 100%; }
-  header { flex-wrap: wrap; gap: 10px; }
-  .brand { min-width: 0; }
-  .engine-box { flex-wrap: wrap; min-width: 0; max-width: 100%; }
-  .engine-box select { max-width: 100%; }
-  select, input, button { max-width: 100%; }
-  #toolbar .toolbar-row2 > * { flex-shrink: 1; min-width: 0; }
-  #toolbar .toolbar-row2 .switch,
-  #toolbar .toolbar-row2 .field { white-space: normal; }
-  #outRow { flex-wrap: wrap; }
-  #outRow .out-label { white-space: normal; }
-  .out-item { flex-wrap: wrap; }
-  .out-item .saved { max-width: 100%; word-break: break-word; }
-  .toast {
-    max-width: calc(100vw - 28px);
-    white-space: normal;
-    overflow-wrap: anywhere;
-    text-align: center;
-  }
+  .toast.error { border-color: var(--danger); color: var(--danger); }
+  footer { text-align: center; color: var(--text-faint); font-size: 11.5px; padding: 16px 0 24px; }
 </style>
 </head>
 <body>
 
 <header>
-  <div class="brand"><span class="logo">📄</span>Word PDF转换器</div>
+  <div class="brand">Word PDF转换器</div>
   <div class="engine-box">
     <span>渲染引擎</span>
     <select id="engineSelect"><option value="">检测中…</option></select>
-    <span>🌐</span>
     <select id="langSelect" aria-label="Language" data-i18n-skip></select>
+    <button class="btn-mini" id="btnTheme" type="button">深色模式</button>
   </div>
 </header>
 
 <main>
   <!-- 拖放区 -->
   <div id="dropzone">
-    <div class="icon">📥</div>
     <div class="main-text">将 Word / PDF 文件拖放到此处</div>
     <div class="sub-text">或 点击选择文件 · 支持 .doc / .docx / .docm / .rtf / .txt / .pdf</div>
     <input type="file" id="fileInput" multiple accept=".doc,.docx,.docm,.rtf,.txt,.pdf"
@@ -399,7 +333,7 @@
 
   <!-- 结果 -->
   <div id="resultBox">
-    <h3 id="resultTitle">✅ 转换完成 · 文件已暂存</h3>
+    <h3 id="resultTitle">转换完成 · 文件已暂存</h3>
     <div id="resultNote"></div>
     <div id="outList"></div>
     <div id="resultActions">
@@ -439,6 +373,28 @@
       outList = $("outList"), engineSelect = $("engineSelect"),
       btnSaveAll = $("btnSaveAll"), toast = $("toast");
   var currentTask = null;   // 最近一次完成的任务（暂存结果）
+
+  // ---------- 浅色 / 深色主题 ----------
+  var THEME_KEY = "wpc_theme";
+  function applyTheme(theme) {
+    document.documentElement.setAttribute("data-theme", theme);
+    try { localStorage.setItem(THEME_KEY, theme); } catch (e) {}
+    var b = $("btnTheme");
+    if (b) b.textContent = theme === "dark" ? "浅色模式" : "深色模式";
+  }
+  function toggleTheme() {
+    applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+  }
+  (function initTheme() {
+    var saved = null;
+    try { saved = localStorage.getItem(THEME_KEY); } catch (e) {}
+    var theme = saved === "dark" || saved === "light"
+      ? saved
+      : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    applyTheme(theme);
+    var b = $("btnTheme");
+    if (b) b.addEventListener("click", toggleTheme);
+  })();
 
   // ---------- 工具 ----------
   function fmtSize(n) {
@@ -553,7 +509,7 @@
         '<span class="order">' + (idx + 1) + '</span>' +
         '<button class="del" title="移除">×</button>' +
         '<div class="doc-icon' + (f.kind === "pdf" ? ' pdf' : '') + '">' +
-        (f.kind === "pdf" ? '📕' : '📄') + '</div>' +
+        (f.kind === "pdf" ? '' : '') + '</div>' +
         '<div class="name" title="' + f.name + '">' + f.name + '</div>' +
         '<div class="size">' + fmtSize(f.size) + '</div>';
       card.querySelector(".del").onclick = function (ev) {
@@ -845,7 +801,7 @@
     var tail = even0
       ? "只改奇数文件的页面，偶数文件原样保留）。"
       : "横向页已统一转成竖版，点位固定在纸张同一位置）。";
-    return '<br><span class="dim">🔖 已按源文件序号加区分点：' + rule +
+    return '<br><span class="dim">已按源文件序号加区分点：' + rule +
       "（" + cornerName(task.marks.corner) + "，点大小 " + size +
       "mm，距纸边 " + inset + "mm；" + tail + "</span>";
   }
@@ -854,7 +810,7 @@
     currentTask = task;
     outList.innerHTML = "";
     resultNote.innerHTML =
-      "📦 文件已生成，<b>暂存在本工具中</b>（还没有保存到输出目录）。<br>" +
+      "文件已生成，<b>暂存在本工具中</b>（还没有保存到输出目录）。<br>" +
       '<span class="dim">点击下方“下载”后，才会保存到：<b>' +
       (outDirNow || "") + "</b>；暂存文件在工具退出时自动清理。</span>" +
       marksLegend(task);
@@ -862,7 +818,7 @@
       var item = document.createElement("div");
       item.className = "out-item";
       item.innerHTML =
-        "<span>📦</span><span>" + o.name + "</span>" +
+        "<span></span><span>" + o.name + "</span>" +
         '<span class="size">' + fmtSize(o.size) + '</span>' +
         '<span class="saved"></span>' +
         '<button class="btn-mini" data-idx="' + idx + '">下载</button>';
@@ -873,16 +829,16 @@
       outList.appendChild(item);
     });
     btnSaveAll.disabled = !task.outputs.length;
-    $("resultTitle").textContent = "✅ 转换完成 · 文件已暂存";
+    $("resultTitle").textContent = "转换完成 · 文件已暂存";
     var allSaved = task.outputs.every(function (_, i) {
-      return savedPaths[task.id + ":" + i];
+      return savedPaths[task.id + ":"+ i];
     });
     btnSaveAll.textContent = allSaved && task.outputs.length ? "已全部下载" : "全部下载";
     resultBox.style.display = "block";
     resultBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
     // 已保存过的（重复展示时）回填状态
     task.outputs.forEach(function (_, i) {
-      var p = savedPaths[task.id + ":" + i];
+      var p = savedPaths[task.id + ":"+ i];
       if (p && outList.children[i]) {
         markSaved(outList.children[i], p);
       }
@@ -911,23 +867,23 @@
         return;
       }
       res.saved.forEach(function (s) {
-        savedPaths[task.id + ":" + s.index] = s.path;
+        savedPaths[task.id + ":"+ s.index] = s.path;
         var r = row || outList.children[s.index];
         if (r) markSaved(r, s.path);
       });
       if (outDirNow && res.output_dir) outDirNow = res.output_dir;
       var notSaved = task.outputs.some(function (_, i) {
-        return !savedPaths[task.id + ":" + i];
+        return !savedPaths[task.id + ":"+ i];
       });
       btnSaveAll.disabled = false;
       btnSaveAll.textContent = notSaved ? "全部下载" : "已全部下载";
       $("resultTitle").textContent = notSaved
-        ? "✅ 转换完成 · 文件已暂存"
-        : "✅ 转换完成 · 已下载";
+        ? "转换完成 · 文件已暂存"
+        : "转换完成 · 已下载";
       showToast(notSaved ? "下载完成" : "全部文件已保存到输出目录");
       if (outDirNow) {
         resultNote.innerHTML =
-          "✅ 已保存到：<b>" + outDirNow + "</b><br>" +
+          "已保存到：<b>" + outDirNow + "</b><br>" +
           '<span class="dim">可点击“打开输出文件夹”查看；' +
           "文件可直接使用，不会再自动另存到别处。</span>" +
           marksLegend(task);
@@ -942,7 +898,7 @@
     if (!currentTask) return;
     var todo = [];
     currentTask.outputs.forEach(function (_, i) {
-      if (!savedPaths[currentTask.id + ":" + i]) todo.push(i);
+      if (!savedPaths[currentTask.id + ":"+ i]) todo.push(i);
     });
     if (!todo.length) { showToast("全部文件都已下载"); return; }
     saveToOutput(currentTask, todo, null, null);
