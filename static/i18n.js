@@ -106,8 +106,6 @@
 
   // 模板变量递归翻译：用于服务端拼接的中文片段（如规则名、角落名、嵌套错误信息）
   function translateArg(value, depth) {
-    var out = tr(value, depth);
-    if (out !== value) return out;
     if (value.indexOf(' / ') >= 0) {
       // 例如「已安装 · 桌面快捷方式 / 开始菜单」这类用分隔符拼接的标签
       var segs = value.split(' / ').map(function (x) { return tr(x, depth); });
@@ -119,7 +117,7 @@
       var sep = lang === 'ja' || lang === 'zh-TW' ? '、' : ', ';
       return items.join(sep);
     }
-    return value;
+    return tr(value, depth);
   }
 
   // ---------- 对外：翻译任意中文文本 ----------
@@ -146,6 +144,15 @@
       }
       var textTpl = (DICTS[lang] && DICTS[lang][tpl.key]) || (DICTS[FALLBACK] && DICTS[FALLBACK][tpl.key]) || tpl.key;
       return fill(textTpl, map);
+    }
+
+    // 前缀词条 + 后缀（如引擎名 "WPS 文字 12.1"）：前缀命中词条就翻译前缀
+    var parts = trimmed.split(/\s+/);
+    for (var k = parts.length - 1; k >= 1; k--) {
+      var prefix = parts.slice(0, k).join(' ');
+      var ph = exactLookup(prefix, lang);
+      if (ph == null) ph = exactLookup(prefix, FALLBACK);
+      if (ph != null) return ph + trimmed.slice(prefix.length);
     }
     return s;
   }
@@ -200,14 +207,16 @@
 
   function translateAttr(el, name) {
     var val = el.getAttribute(name);
-    if (val == null || !CJK.test(val)) return;
+    if (val == null) return;
     if (!el.__i18nAttrs) el.__i18nAttrs = {};
     var store = el.__i18nAttrs;
+    // 先找源文本（翻译后可能不再含汉字，切换语言时必须仍能重译）
     if (store[name + '_out'] !== undefined && val !== store[name + '_out']) {
       store[name] = val;
       delete store[name + '_out'];
     }
     var src = store[name] !== undefined ? store[name] : val;
+    if (!CJK.test(src)) return;
     store[name] = src;
     var out = tr(src);
     store[name + '_out'] = out;

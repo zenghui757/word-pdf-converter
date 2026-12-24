@@ -39,15 +39,30 @@ python app.py
 
 ```
 app.py          入口：依赖自检、启动服务、打开浏览器
-server.py       HTTP 服务 + 线程模型 + 任务队列 + 全部 API 路由
+server.py       兼容门面（历史入口，实际实现已拆分到 wpc/）
 engine.py       Word/WPS COM 引擎池：探测、转换、退出
 pdftools.py     PDF 合并、书签、角标、页面操作（pypdf）
-installer.py    一键安装 / 卸载：快捷方式、注册表登记
+installer.py    兼容门面（安装/卸载实现已拆分到 wpc_install/）
+wpc/            后端模块（按职责分层，单向依赖）
+  constants.py  上传上限、端口候选、配置文件名
+  paths.py      已知文件夹、桌面保护、输出目录校验
+  settings.py   config.json 读写与区分点参数校验
+  uploads.py    文件内容嗅探、multipart 解析、输出文件名
+  worker.py     转换工作线程（唯一持有 COM 引擎的线程）
+  handler.py    HTTP 路由与各 API 端点（Host/Origin/CSRF 校验）
+  app.py        WebApp：应用状态、文件队列、任务表、生命周期
+wpc_install/    安装/卸载模块（快捷方式、注册表、依赖、清理、CLI）
 static/         单页前端（无构建、无外部依赖）
-  index.html    页面结构 + 交互逻辑
+  index.html    页面结构
+  styles.css    页面样式
+  js/           原生 ES 模块：main / api / state / dom / ui / queue / options /
+                task / result / outputDir / installer / engines
   i18n.js       多语言引擎：查词、模板变量匹配、DOM 适配、语言切换事件
   locales/      各语言词表（en / ja / ko / es / ru / zh-tw，每种语言一个文件）
 ```
+
+后端依赖方向：`handler → app → worker → engine/pdftools`，配置/上传工具为无 COM 依赖的纯逻辑模块。
+前端依赖方向：`dom / api / state / ui → 各功能模块 → main.js`（单向、无循环依赖）。
 
 线程模型：HTTP 处理器**从不直接碰 COM**，所有引擎调用投递到唯一的 `Worker` 线程，
 该线程 `CoInitialize()` 后持有引擎池 —— 规避 STA 跨线程报错。

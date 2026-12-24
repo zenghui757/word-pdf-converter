@@ -1,0 +1,262 @@
+/* Word PDF 转换器 · 界面样式（与 index.html 结构分离） */
+  :root {
+    --bg: #0d1117;
+    --panel: #161b26;
+    --panel-2: #1c2331;
+    --border: #2a3346;
+    --text: #e8edf5;
+    --text-dim: #8b96a8;
+    --accent: #10b981;
+    --accent-hover: #0ea271;
+    --danger: #ef4444;
+    --radius: 12px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Microsoft YaHei UI", "PingFang SC", system-ui, sans-serif;
+    min-height: 100vh;
+  }
+  /* ---------- 顶栏 ---------- */
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 28px;
+    border-bottom: 1px solid var(--border);
+    background: var(--panel);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 700; }
+  .brand .logo {
+    width: 30px; height: 30px; border-radius: 8px;
+    background: linear-gradient(135deg, #10b981, #0ea5e9);
+    display: flex; align-items: center; justify-content: center; font-size: 15px;
+  }
+  .engine-box { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-dim); }
+  select, input[type="text"] {
+    background: var(--panel-2); color: var(--text);
+    border: 1px solid var(--border); border-radius: 8px;
+    padding: 7px 10px; font-size: 13px; outline: none;
+  }
+  select:focus, input[type="text"]:focus { border-color: var(--accent); }
+  /* ---------- 主区 ---------- */
+  main { max-width: 980px; margin: 0 auto; padding: 28px 20px 60px; }
+  /* ---------- 拖放区 ---------- */
+  #dropzone {
+    border: 2px dashed var(--border);
+    border-radius: var(--radius);
+    background: var(--panel);
+    padding: 46px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color .15s, background .15s;
+  }
+  #dropzone:hover, #dropzone.dragover {
+    border-color: var(--accent);
+    background: var(--panel-2);
+  }
+  #dropzone .icon { font-size: 40px; margin-bottom: 10px; }
+  #dropzone .main-text { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
+  #dropzone .sub-text { font-size: 12.5px; color: var(--text-dim); }
+  /* ---------- 文件卡片 ---------- */
+  #fileGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 14px;
+    margin-top: 22px;
+  }
+  .card {
+    position: relative;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 12px 12px;
+    text-align: center;
+    cursor: grab;
+    user-select: none;
+    transition: border-color .15s, transform .15s, box-shadow .15s;
+    will-change: transform;
+  }
+  .card:active { cursor: grabbing; }
+  .card:hover { border-color: var(--accent); }
+  .card.dragging { opacity: .3; transform: scale(.96); }
+  .card.drag-over {
+    border-color: var(--accent);
+    transform: translateY(-4px) scale(1.02);
+    box-shadow: 0 8px 22px rgba(16, 185, 129, .16);
+  }
+  .card .doc-icon { font-size: 34px; }
+  .card .doc-icon.pdf { filter: hue-rotate(-30deg); }
+  .card .name {
+    font-size: 12.5px; margin-top: 8px;
+    word-break: break-all; line-height: 1.35;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+    overflow: hidden; min-height: 34px;
+  }
+  .card .size { font-size: 11px; color: var(--text-dim); margin-top: 4px; }
+  .card .del {
+    position: absolute; top: 6px; right: 8px;
+    width: 20px; height: 20px; border-radius: 50%;
+    border: none; background: transparent; color: var(--text-dim);
+    font-size: 14px; cursor: pointer; line-height: 1;
+  }
+  .card .del:hover { background: var(--danger); color: #fff; }
+  .card .order {
+    position: absolute; top: 6px; left: 8px;
+    font-size: 10.5px; color: var(--accent); font-weight: 700;
+    display: inline-block; transform-origin: 50% 50%;
+  }
+  .empty-tip { color: var(--text-dim); font-size: 13px; text-align: center; padding: 26px 0; }
+  /* ---------- 安装 / 卸载 ---------- */
+  #installRow {
+    margin-top: 18px;
+    display: flex; align-items: center; flex-wrap: wrap; gap: 10px;
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 12px 16px;
+    font-size: 13px; color: var(--text-dim);
+  }
+  #installRow .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--text-dim); flex-shrink: 0;
+  }
+  #installRow .dot.on { background: var(--accent); }
+  #installRow #installState { color: var(--text); }
+  #installRow .spacer { flex: 1; }
+  .btn-mini.danger:hover { border-color: var(--danger); color: var(--danger); }
+  .btn-mini:disabled { opacity: .5; cursor: default; }
+  .btn-mini:disabled:hover { border-color: var(--border); color: var(--text); }
+  #installLog {
+    margin-top: 8px; padding: 12px 16px;
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 12px; line-height: 1.75; color: var(--text);
+    white-space: pre-wrap; word-break: break-all;
+    max-height: 280px; overflow: auto;
+  }
+  /* ---------- 输出目录 ---------- */
+  #outRow {
+    margin-top: 16px; display: flex; align-items: center; gap: 8px;
+    font-size: 13px;
+  }
+  #outRow .out-label { color: var(--text-dim); white-space: nowrap; }
+  #outRow input {
+    flex: 1; min-width: 0;
+    background: var(--panel); color: var(--text);
+    border: 1px solid var(--border); border-radius: 8px;
+    padding: 7px 10px; font-size: 12.5px; outline: none;
+  }
+  #outRow input:focus { border-color: var(--accent); }
+  /* ---------- 操作栏 ---------- */
+  #toolbar {
+    margin-top: 24px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 14px;
+  }
+  #toolbar .toolbar-row2 {
+    flex: 1 0 100%;
+    display: flex; align-items: center; flex-wrap: wrap; gap: 12px 14px;
+    padding-top: 2px;
+    border-top: 1px dashed var(--border);
+  }
+  #toolbar .toolbar-row2 > * { flex-shrink: 0; }
+  #toolbar .toolbar-row2 .switch,
+  #toolbar .toolbar-row2 .field { white-space: nowrap; }
+  .switch { display: flex; align-items: center; gap: 7px; font-size: 13.5px; cursor: pointer; }
+  .switch.disabled { opacity: .38; pointer-events: none; }
+  .switch input { accent-color: var(--accent); width: 15px; height: 15px; cursor: pointer; }
+  .field { display: flex; align-items: center; gap: 7px; font-size: 13px; color: var(--text-dim); }
+  .field input[type="text"] { width: 200px; }
+  .field.disabled { opacity: .38; pointer-events: none; }
+  #btnGo {
+    margin-left: auto;
+    white-space: nowrap;
+    background: var(--accent); color: #04110c;
+    border: none; border-radius: 9px;
+    padding: 10px 26px; font-size: 14px; font-weight: 700;
+    cursor: pointer; transition: background .15s;
+  }
+  #btnGo:hover:not(:disabled) { background: var(--accent-hover); }
+  #btnGo:disabled { opacity: .5; cursor: not-allowed; }
+  /* ---------- 进度 ---------- */
+  #progressBox { margin-top: 18px; display: none; }
+  #progressBox .bar-wrap {
+    height: 8px; background: var(--panel-2);
+    border-radius: 99px; overflow: hidden;
+  }
+  #progressBar {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, var(--accent), #0ea5e9);
+    transition: width .3s;
+  }
+  #progressMsg { font-size: 12.5px; color: var(--text-dim); margin-top: 7px; }
+  /* ---------- 结果 ---------- */
+  #resultBox {
+    margin-top: 20px; display: none;
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 18px 20px;
+  }
+  #resultBox h3 { font-size: 14.5px; margin-bottom: 12px; }
+  .out-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px; background: var(--panel-2);
+    border-radius: 9px; margin-bottom: 8px; font-size: 13px;
+  }
+  .out-item .path { color: var(--text-dim); font-size: 11.5px; margin-left: auto; }
+  .out-item .size { color: var(--text-dim); font-size: 11.5px; }
+  .out-item .saved {
+    margin-left: auto; color: var(--accent); font-size: 11.5px;
+    max-width: 58%; word-break: break-all; line-height: 1.4;
+  }
+  .out-item .saved:empty { display: none; }
+  .out-item button:disabled { opacity: .55; cursor: default; border-color: var(--border); color: var(--text-dim); }
+  #resultNote {
+    font-size: 12.5px; color: var(--text);
+    background: var(--panel-2); border-radius: 8px;
+    padding: 10px 12px; margin-bottom: 12px; line-height: 1.6;
+  }
+  #resultNote .dim { color: var(--text-dim); font-size: 11.5px; }
+  .btn-mini {
+    background: var(--panel); color: var(--text);
+    border: 1px solid var(--border); border-radius: 7px;
+    padding: 5px 12px; font-size: 12px; cursor: pointer;
+    text-decoration: none; white-space: nowrap;
+  }
+  .btn-mini:hover { border-color: var(--accent); color: var(--accent); }
+  #resultActions { margin-top: 12px; display: flex; gap: 10px; }
+  .toast {
+    position: fixed; left: 50%; top: 24px; transform: translateX(-50%);
+    background: var(--panel-2); border: 1px solid var(--border);
+    color: var(--text); padding: 10px 18px; border-radius: 9px;
+    font-size: 13px; opacity: 0; transition: opacity .25s; pointer-events: none;
+    z-index: 99;
+  }
+  .toast.show { opacity: 1; }
+  .toast.error { border-color: var(--danger); color: #fca5a5; }
+  footer {
+    text-align: center; color: var(--text-dim);
+    font-size: 11.5px; padding: 18px 0 26px;
+  }
+
+  /* ---------- 多语言防溢出（长译文不撑破按钮 / 浮层） ---------- */
+  body { overflow-wrap: break-word; -webkit-text-size-adjust: 100%; }
+  header { flex-wrap: wrap; gap: 10px; }
+  .brand { min-width: 0; }
+  .engine-box { flex-wrap: wrap; min-width: 0; max-width: 100%; }
+  .engine-box select { max-width: 100%; }
+  select, input, button { max-width: 100%; }
+  #toolbar .toolbar-row2 > * { flex-shrink: 1; min-width: 0; }
+  #toolbar .toolbar-row2 .switch,
+  #toolbar .toolbar-row2 .field { white-space: normal; }
+  #outRow { flex-wrap: wrap; }
+  #outRow .out-label { white-space: normal; }
+  .out-item { flex-wrap: wrap; }
+  .out-item .saved { max-width: 100%; word-break: break-word; }
+  .toast {
+    max-width: calc(100vw - 28px);
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: center;
+  }
