@@ -20,7 +20,7 @@ function marksLegend(task) {
     : "打点规则：第 1、3、5… 个文件 1 点，第 2、4、6… 个文件 3 点";
   const tail = even0
     ? "只改奇数文件的页面，偶数文件原样保留"
-    : "横向页面已统一转成竖版，点位固定在纸张同一位置";
+    : "所有页面保持原版朝向，仅按规则在角落加点";
   return '<div class="dim" style="margin-top:6px">' +
     "<div>🔖 已按源文件序号加区分点</div>" +
     "<div>" + rule + "</div>" +

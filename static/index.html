@@ -74,7 +74,7 @@
           <option value="odd1_even3">奇数 1 点 · 偶数 3 点</option>
         </select>
       </div>
-      <div class="field" id="dotPosField" title="区分点所在角落（按竖版纸张）">
+      <div class="field" id="dotPosField" title="区分点所在角落（按页面朝向）">
         <select id="dotPos">
           <option value="bl" selected>左下角</option>
           <option value="br">右下角</option>
@@ -104,14 +104,6 @@
           <option value="12">12mm</option>
           <option value="15">15mm</option>
           <option value="20">20mm</option>
-        </select>
-      </div>
-      <div class="field" id="dotLandField"
-           title="横向页面转成竖版的方向（打印统一按 A4 竖版出纸，点位固定在纸上的同一位置）">
-        <span>横向页</span>
-        <select id="dotLand">
-          <option value="ccw" selected>逆时针转竖版</option>
-          <option value="cw">顺时针转竖版</option>
         </select>
       </div>
       <button id="btnGo">合并为 PDF</button>

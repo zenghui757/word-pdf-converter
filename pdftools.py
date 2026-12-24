@@ -21,10 +21,9 @@ def is_pdf_name(name):
 
 # ----------------------------------------------------------------------
 # 打印区分点：合并后按"第几个源文件"在页面角落打极小的黑点。
-# 打印时统一按 A4 竖版出纸，所以：
-#   1) 页面带 /Rotate 时先按视觉方向归正；
-#   2) 横向页面先转成竖版（方向可选），保证点位落在纸上的同一个位置；
-#   3) 点距纸边可调（默认 6mm，避开打印机 4~5mm 不可打印区）。
+# 合并保留原版页面朝向与尺寸（横向页仍是横向页），所以：
+#   1) 页面带 /Rotate 时先按视觉方向归正（只烘进内容流，不改变视觉朝向）；
+#   2) 点打在页面视觉方向的选定角落，距纸边可调（默认 6mm，避开 4~5mm 不可打印区）。
 # 点大小可调：默认 0.085mm（600dpi 下 2×2 像素）；毫米数直接决定物理大小。
 # 奇数文件 1 点；偶数文件 3 点（漏印 1 个还剩 2 个，不会和奇数混淆）。
 # ----------------------------------------------------------------------
@@ -37,7 +36,6 @@ DOT_INSET_MM_MIN = 2.0
 DOT_INSET_MM_MAX = 40.0
 DOT_GAP_RATIO = 1.5             # 点间距 = 点大小 × 1.5
 MARK_CORNERS = ("bl", "br", "tl", "tr")
-LANDSCAPE_DIRECTIONS = ("ccw", "cw")   # 横向页转竖版：逆时针 / 顺时针
 # 打点规则：
 #   odd1_even0（默认）：奇数文件 1 点、偶数文件完全不打点（保持原样）
 #   odd1_even3：奇数文件 1 点、偶数文件 3 点（漏印 1 个还剩 2 个）
@@ -60,8 +58,8 @@ def _marks_content(count, left, bottom, width, height, corner, size_pt, inset_pt
     """生成一小段 PDF 内容流：在可见区域指定角落画 count 个实心小黑方块。
 
     left/bottom/width/height 是页面可见区域（CropBox 优先）在页面坐标系里的值；
-    调用前页面旋转已经被归一化（/Rotate = 0, 横版已转竖版），
-    所以右下角就是纸张的右下角。inset_pt 是点距纸张边缘的距离。
+    调用前页面旋转已按视觉方向归一化（/Rotate = 0，页面朝向不变），
+    所以右下角就是页面视觉上的右下角。inset_pt 是点距页面边缘的距离。
     """
     if corner not in MARK_CORNERS:
         corner = "bl"
@@ -132,7 +130,7 @@ def _apply_marks(writer, ranges, marks):
 
     ranges: [(源文件序号, 起始页, 结束页)]，页号从 0 开始、右开区间。
     marks: {"corner": "br", "size_mm": 0.085, "inset_mm": 6,
-            "landscape": "ccw", "scheme": "odd1_even0"}
+            "scheme": "odd1_even0"}
     """
     corner = marks.get("corner") or "bl"
     scheme = marks.get("scheme") or MARK_SCHEME_DEFAULT
@@ -150,9 +148,6 @@ def _apply_marks(writer, ranges, marks):
         inset_mm = DOT_INSET_MM_DEFAULT
     inset_mm = max(DOT_INSET_MM_MIN, min(DOT_INSET_MM_MAX, inset_mm))
     inset_pt = inset_mm * MM_TO_PT
-    landscape = marks.get("landscape") or "ccw"
-    if landscape not in LANDSCAPE_DIRECTIONS:
-        landscape = "ccw"
 
     for index, start, end in ranges:
         count = dot_count_for_file(index, scheme)
@@ -168,16 +163,8 @@ def _apply_marks(writer, ranges, marks):
                     page.transfer_rotation_to_content()
             except Exception:
                 pass
-            # 2) 打印统一按竖版出纸：横向页转成竖版，这样点落在纸上的同一位置。
+            # 2) 保留原版朝向与尺寸：横向页不旋转，只按页面视觉角落打点。
             left, bottom, width, height = _visible_box(page)
-            if width > height + 1:
-                try:
-                    # /Rotate 270 = 逆时针转 90°；/Rotate 90 = 顺时针转 90°
-                    page.rotate(270 if landscape == "ccw" else 90)
-                    page.transfer_rotation_to_content()
-                    left, bottom, width, height = _visible_box(page)
-                except Exception:
-                    pass
             _append_content(writer, page,
                             _marks_content(count, left, bottom, width, height,
                                            corner, size_pt, inset_pt))
@@ -189,8 +176,7 @@ def merge_pdfs(items, out_path, marks=None):
     items: [{"path": 本地路径, "name": 原始文件名}]，按队列顺序合并，
            每个源文件在成品中生成一个同名书签。
     marks: {"enabled": True, "corner": "br", "size_mm": 0.085,
-            "inset_mm": 6.0, "landscape": "ccw",
-            "scheme": "odd1_even0"} 时，按源文件序号在每页角落打小点：
+            "inset_mm": 6.0, "scheme": "odd1_even0"} 时，按源文件序号在每页角落打小点：
            odd1_even0（默认）= 奇数文件 1 点、偶数文件不打点（保持原样）；
            odd1_even3 = 奇数文件 1 点、偶数文件 3 点。
     """

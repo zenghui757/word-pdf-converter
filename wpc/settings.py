@@ -5,8 +5,7 @@ import os
 
 from pdftools import (DOT_INSET_MM_DEFAULT, DOT_INSET_MM_MAX, DOT_INSET_MM_MIN,
                       DOT_SIZE_MM_DEFAULT, DOT_SIZE_MM_MAX, DOT_SIZE_MM_MIN,
-                      LANDSCAPE_DIRECTIONS, MARK_CORNERS, MARK_SCHEME_DEFAULT,
-                      MARK_SCHEMES)
+                      MARK_CORNERS, MARK_SCHEME_DEFAULT, MARK_SCHEMES)
 
 
 def _load_config(config_path):
@@ -60,7 +59,6 @@ DEFAULT_MARKS = {
     "corner": "bl",
     "size_mm": DOT_SIZE_MM_DEFAULT,
     "inset_mm": DOT_INSET_MM_DEFAULT,
-    "landscape": "ccw",
 }
 
 
@@ -73,9 +71,6 @@ def _normalize_marks(data):
     scheme = str(data.get("scheme") or DEFAULT_MARKS["scheme"])
     if scheme not in MARK_SCHEMES:
         scheme = DEFAULT_MARKS["scheme"]
-    landscape = str(data.get("landscape") or DEFAULT_MARKS["landscape"])
-    if landscape not in LANDSCAPE_DIRECTIONS:
-        landscape = DEFAULT_MARKS["landscape"]
     try:
         size_mm = float(data.get("size_mm"))
     except (TypeError, ValueError):
@@ -87,8 +82,7 @@ def _normalize_marks(data):
         inset_mm = DEFAULT_MARKS["inset_mm"]
     inset_mm = round(max(DOT_INSET_MM_MIN, min(DOT_INSET_MM_MAX, inset_mm)), 2)
     return {"scheme": scheme, "corner": corner,
-            "size_mm": size_mm, "inset_mm": inset_mm,
-            "landscape": landscape}
+            "size_mm": size_mm, "inset_mm": inset_mm}
 
 
 def _load_marks(config_path):

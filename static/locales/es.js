@@ -31,9 +31,6 @@
   "0.25mm（6像素）": "0.25 mm (6 px)",
   "0.34mm（8像素）": "0.34 mm (8 px)",
   "边距": "Margen",
-  "横向页": "Página horizontal",
-  "逆时针转竖版": "Girar a vertical (antihorario)",
-  "顺时针转竖版": "Girar a vertical (horario)",
   "合并为 PDF": "Combinar en PDF",
   "正在检查安装状态…": "Comprobando instalación…",
   "一键安装": "Instalar",
@@ -51,10 +48,8 @@
   "留空 = 第一个文件名": "Vacío = nombre del primer archivo",
   "合并后按源文件序号在页面角落打小黑点：奇数文件 1 点；偶数文件按「规则」决定打 3 点或不打点。仅“合并为 PDF”时生效。": "Tras combinar, marca un punto en una esquina según el índice de origen: archivos impares 1 punto; pares 3 puntos o ninguno según la «Regla». Solo se aplica a «Combinar en PDF».",
   "打点规则：奇数文件恒为 1 点；偶数文件可打 3 点（防漏印）或者完全不打点": "Regla: impares siempre 1 punto; pares 3 puntos (para evitar omisiones) o ninguno",
-  "区分点所在角落（按竖版纸张）": "Esquina del punto (página vertical)",
   "点的物理大小（毫米）。600dpi 下 0.085mm≈2×2 像素，0.13mm≈3×3，0.17mm≈4×4，0.25mm≈6×6，0.34mm≈8×8": "Tamaño real del punto (mm). A 600 ppp: 0.085mm≈2×2 px, 0.13mm≈3×3, 0.17mm≈4×4, 0.25mm≈6×6, 0.34mm≈8×8",
   "区分点距纸张边缘的距离（毫米）。太靠近纸边可能落入打印机不可打印区，默认 6mm": "Distancia al borde de la página (mm). Demasiado cerca puede caer en el área no imprimible; por defecto 6 mm",
-  "横向页面转成竖版的方向（打印统一按 A4 竖版出纸，点位固定在纸上的同一位置）": "Dirección de giro de páginas horizontales (impresión en A4 vertical; el punto queda en el mismo sitio)",
   "创建桌面与开始菜单快捷方式，并登记到「控制面板 → 程序和功能」": "Crea accesos directos en Escritorio e Inicio y registra en Panel de control → Programas",
   "删除快捷方式、系统登记项与配置缓存": "Elimina accesos directos, registro y caché de configuración",
   "未检测到可用引擎": "No se detectó ningún motor",
@@ -120,7 +115,6 @@
   "打点规则：第 1、3、5… 个文件 1 点，第 2、4、6… 个文件 3 点": "Regla: archivos 1, 3, 5… 1 punto; archivos 2, 4, 6… 3 puntos",
   "位置：{corner}，点大小 {size}mm，距纸边 {inset}mm": "Posición: {corner}, tamaño del punto {size}mm, a {inset}mm del borde",
   "只改奇数文件的页面，偶数文件原样保留": "Solo se modifican las páginas de archivos impares; los pares quedan igual",
-  "横向页面已统一转成竖版，点位固定在纸张同一位置": "Las páginas horizontales pasaron a vertical; los puntos quedan en la misma posición del papel",
   "确定要卸载吗？\n\n将删除：桌面 / 开始菜单快捷方式、系统卸载登记项、配置与缓存。\n程序文件与 Python 依赖会保留（要彻底删除，请关掉程序后运行「一键卸载.bat」）。": "¿Desinstalar ahora?\n\nSe eliminarán: accesos directos de Escritorio / Menú Inicio, la entrada de desinstalación del sistema, la configuración y la caché.\nLos archivos del programa y las dependencias de Python se conservan (para eliminarlos también, cierra la app y ejecuta «一键卸载.bat»).",
   "拒绝非本机页面的请求": "Se rechazan las solicitudes de páginas no locales",
   "任务不存在": "Tarea no encontrada",
@@ -228,5 +222,7 @@
   "程序文件夹将在关闭窗口后自动删除：{x}": "La carpeta del programa se eliminará automáticamente al cerrar la ventana: {x}",
   "请手动删除程序文件夹：{x}": "Elimina manualmente la carpeta del programa: {x}",
   "程序文件夹已保留：{x}": "Carpeta del programa conservada: {x}",
-  "开始菜单快捷方式": "Acceso directo en Menú Inicio"
+  "开始菜单快捷方式": "Acceso directo en Menú Inicio",
+  "区分点所在角落（按页面朝向）": "Esquina del punto (según la orientación de la página)",
+  "所有页面保持原版朝向，仅按规则在角落加点": "Todas las páginas conservan su orientación original; solo se añaden puntos en la esquina según la regla"
 };

@@ -69,8 +69,7 @@ export function initTask() {
               scheme: $("dotScheme").value,
               corner: $("dotPos").value,
               size_mm: parseFloat($("dotSize").value),
-              inset_mm: parseFloat($("dotInset").value),
-              landscape: $("dotLand").value
+              inset_mm: parseFloat($("dotInset").value)
             }
           : { enabled: false }
       })

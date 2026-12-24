@@ -32,7 +32,7 @@ export function updateGoButton() {
   }
   // 区分点只对“合并为 PDF”有意义（DOCX 出的是 Word 文件，不打点）
   const dotsOn = merging && typeSelect.value === "pdf";
-  ["dotField", "dotSchemeField", "dotPosField", "dotSizeField", "dotInsetField", "dotLandField"]
+  ["dotField", "dotSchemeField", "dotPosField", "dotSizeField", "dotInsetField"]
     .forEach((id) => $(id).classList.toggle("disabled", !dotsOn));
   $("dotField").title = dotsOn
     ? "合并后按源文件序号在页面角落打小黑点：第 1、3、5… 个文件 1 点，" +
@@ -49,7 +49,7 @@ export function updateGoButton() {
 
 function applyMarkSettings(m) {
   if (!m) return;
-  const ids = { scheme: "dotScheme", corner: "dotPos", size_mm: "dotSize", inset_mm: "dotInset", landscape: "dotLand" };
+  const ids = { scheme: "dotScheme", corner: "dotPos", size_mm: "dotSize", inset_mm: "dotInset" };
   Object.keys(ids).forEach((key) => {
     const el = $(ids[key]);
     if (!el || m[key] === undefined || m[key] === null) return;
@@ -74,8 +74,7 @@ function saveMarksSettings() {
       scheme: $("dotScheme").value,
       corner: $("dotPos").value,
       size_mm: parseFloat($("dotSize").value),
-      inset_mm: parseFloat($("dotInset").value),
-      landscape: $("dotLand").value
+      inset_mm: parseFloat($("dotInset").value)
     })
   }).catch(() => { /* 保存失败不影响本次使用 */ });
 }
@@ -83,7 +82,7 @@ function saveMarksSettings() {
 export function initOptions() {
   $("mergeCheck").addEventListener("change", updateGoButton);
   $("typeSelect").addEventListener("change", updateGoButton);
-  ["dotScheme", "dotPos", "dotSize", "dotInset", "dotLand"]
+  ["dotScheme", "dotPos", "dotSize", "dotInset"]
     .forEach((id) => $(id).addEventListener("change", saveMarksSettings));
   loadMarkSettings();
 }

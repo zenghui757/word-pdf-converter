@@ -12,8 +12,8 @@ from urllib.parse import quote, unquote, urlparse
 
 from pdftools import (DOT_INSET_MM_DEFAULT, DOT_INSET_MM_MAX, DOT_INSET_MM_MIN,
                       DOT_SIZE_MM_DEFAULT, DOT_SIZE_MM_MAX, DOT_SIZE_MM_MIN,
-                      LANDSCAPE_DIRECTIONS, MARK_CORNERS, MARK_SCHEME_DEFAULT,
-                      MARK_SCHEMES, PdfMergeError, copy_pdf, merge_pdfs)
+                      MARK_CORNERS, MARK_SCHEME_DEFAULT, MARK_SCHEMES,
+                      PdfMergeError, copy_pdf, merge_pdfs)
 
 from wpc.constants import ALLOWED_EXTS, MAX_UPLOAD
 from wpc.paths import ensure_output_dir
@@ -330,7 +330,6 @@ class _Handler(BaseHTTPRequestHandler):
                                  "corner": marks.get("corner") or "bl",
                                  "size_mm": marks.get("size_mm"),
                                  "inset_mm": marks.get("inset_mm"),
-                                 "landscape": marks.get("landscape") or "ccw",
                                  "scheme": marks.get("scheme") or "odd1_even0"}
             self.app.tasks[task_id] = task
 
@@ -524,7 +523,7 @@ class _Handler(BaseHTTPRequestHandler):
             return self._json(400, {"ok": False, "error": str(e)})
 
     def _save_marks(self):
-        """保存区分点设置（规则/位置/大小/边距/横向页），下次启动自动恢复。"""
+        """保存区分点设置（规则/位置/大小/边距），下次启动自动恢复。"""
         try:
             payload = json.loads(self._read_body() or b"{}")
             saved = self.app.set_marks_settings(payload)
