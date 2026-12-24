@@ -1,5 +1,5 @@
 /**
- * result.js —— 转换结果区：显示产物列表、区分点图例、保存到输出目录（下载）
+ * result.js —— 转换结果区：显示产物列表、区分点图例、保存到输出目录
  */
 import { $, escHtml, fmtSize } from "./dom.js";
 import { api } from "./api.js";
@@ -16,7 +16,7 @@ function marksLegend(task) {
   const inset = task.marks.inset_mm ? String(task.marks.inset_mm) : "6";
   const even0 = task.marks.scheme === "odd1_even0";
   const rule = even0
-    ? "打点规则：第 1、3、5… 个文件 1 点，偶数文件不打点"
+    ? "打点规则：第 1、3、5… 个文件 1 点，其余不标记"
     : "打点规则：第 1、3、5… 个文件 1 点，第 2、4、6… 个文件 3 点";
   const tail = even0
     ? "只改奇数文件的页面，偶数文件原样保留"
@@ -33,7 +33,7 @@ function marksLegend(task) {
 function markSaved(row, path) {
   row.querySelector(".saved").textContent = "✓ 已保存：" + path;
   const btn = row.querySelector("button");
-  if (btn) { btn.textContent = "已下载"; btn.disabled = true; }
+  if (btn) { btn.textContent = "已保存"; btn.disabled = true; }
 }
 
 function saveToOutput(task, indices, row, btn) {
@@ -44,8 +44,8 @@ function saveToOutput(task, indices, row, btn) {
     body: JSON.stringify({ task_id: task.id, indices: indices })
   }).then((res) => {
     if (!res.ok) {
-      if (btn) { btn.disabled = false; btn.textContent = "下载"; }
-      showToast(res.error || "下载失败", true);
+      if (btn) { btn.disabled = false; btn.textContent = "保存"; }
+      showToast(res.error || "保存失败", true);
       return;
     }
     res.saved.forEach((s) => {
@@ -56,11 +56,11 @@ function saveToOutput(task, indices, row, btn) {
     if (state.outDirNow && res.output_dir) state.outDirNow = res.output_dir;
     const notSaved = task.outputs.some((_, i) => !state.savedPaths[task.id + ":" + i]);
     $("btnSaveAll").disabled = false;
-    $("btnSaveAll").textContent = notSaved ? "全部下载" : "已全部下载";
+    $("btnSaveAll").textContent = notSaved ? "全部保存" : "已全部保存";
     $("resultTitle").textContent = notSaved
       ? "✅ 转换完成 · 文件已暂存"
-      : "✅ 转换完成 · 已下载";
-    showToast(notSaved ? "下载完成" : "全部文件已保存到输出目录");
+      : "✅ 转换完成 · 已保存";
+    showToast(notSaved ? "保存完成" : "全部文件已保存到输出目录");
     if (state.outDirNow) {
       $("resultNote").innerHTML =
         "<div>✅ 已保存到：</div>" +
@@ -69,8 +69,8 @@ function saveToOutput(task, indices, row, btn) {
         marksLegend(task);
     }
   }).catch((e) => {
-    if (btn) { btn.disabled = false; btn.textContent = "下载"; }
-    showToast("下载失败：" + e, true);
+    if (btn) { btn.disabled = false; btn.textContent = "保存"; }
+    showToast("保存失败：" + e, true);
   });
 }
 
@@ -81,7 +81,7 @@ export function showResult(task) {
   outList.innerHTML = "";
   $("resultNote").innerHTML =
     "<div>📦 文件已生成，暂存在本工具中（还没有保存到输出目录）。</div>" +
-    '<div class="dim">点击下方“下载”后，才会保存到：</div>' +
+    '<div class="dim">点击下方“保存”后，才会保存到：</div>' +
     '<div class="dim"><b>' + escHtml(state.outDirNow || "") + "</b></div>" +
     '<div class="dim">暂存文件在工具退出时自动清理。</div>' +
     marksLegend(task);
@@ -92,7 +92,7 @@ export function showResult(task) {
       "<span>📦</span><span>" + escHtml(o.name) + "</span>" +
       '<span class="size">' + fmtSize(o.size) + '</span>' +
       '<span class="saved"></span>' +
-      '<button class="btn-mini" data-idx="' + idx + '">下载</button>';
+      '<button class="btn-mini" data-idx="' + idx + '">保存</button>';
     const btn = item.querySelector("button");
     btn.onclick = () => { saveToOutput(task, [idx], item, btn); };
     outList.appendChild(item);
@@ -100,7 +100,7 @@ export function showResult(task) {
   $("btnSaveAll").disabled = !task.outputs.length;
   $("resultTitle").textContent = "✅ 转换完成 · 文件已暂存";
   const allSaved = task.outputs.every((_, i) => state.savedPaths[task.id + ":" + i]);
-  $("btnSaveAll").textContent = allSaved && task.outputs.length ? "已全部下载" : "全部下载";
+  $("btnSaveAll").textContent = allSaved && task.outputs.length ? "已全部保存" : "全部保存";
   const resultBox = $("resultBox");
   resultBox.style.display = "block";
   resultBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -119,7 +119,7 @@ export function initResult() {
     task.outputs.forEach((_, i) => {
       if (!state.savedPaths[task.id + ":" + i]) todo.push(i);
     });
-    if (!todo.length) { showToast("全部文件都已下载"); return; }
+    if (!todo.length) { showToast("全部文件都已保存"); return; }
     saveToOutput(task, todo, null, null);
   });
 

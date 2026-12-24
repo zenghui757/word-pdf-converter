@@ -44,34 +44,42 @@
     <button class="btn-mini" id="btnResetOut" title="恢复默认（下载文件夹）">默认</button>
   </div>
 
-  <!-- 操作栏 -->
+  <!-- 操作栏：处理方式 / 打印区分点 / 开始转换 -->
   <div id="toolbar">
-    <label class="switch" title="取消勾选则队列中每个文件单独转为 PDF">
-      <input type="checkbox" id="mergeCheck" checked> 合并为一份
-    </label>
-    <button class="btn-mini" id="btnClear" title="移除队列中全部文件">清空队列</button>
-    <div class="field" id="nameField">
-      <span>名称</span>
-      <input type="text" id="nameInput" placeholder="留空 = 第一个文件名">
+    <div class="toolbar-row" id="modeRow">
+      <span class="row-label">处理方式</span>
+      <label class="radio">
+        <input type="radio" name="outputMode" id="modeMerge" value="merge" checked> 合并为一份
+      </label>
+      <div class="field" id="typeField">
+        <span>类型</span>
+        <select id="typeSelect">
+          <option value="pdf" selected>PDF</option>
+          <option value="docx">DOCX</option>
+        </select>
+      </div>
+      <div class="field" id="nameField">
+        <span>名称</span>
+        <input type="text" id="nameInput" placeholder="留空 = 第一个文件名">
+      </div>
+      <label class="radio">
+        <input type="radio" name="outputMode" id="modeEach" value="each"> 每个文件分别输出（PDF）
+      </label>
+      <button class="btn-mini" id="btnClear" title="移除队列中全部文件">清空队列</button>
     </div>
-    <div class="field" id="typeField">
-      <span>类型</span>
-      <select id="typeSelect">
-        <option value="docx">DOCX（仅合并）</option>
-        <option value="pdf" selected>PDF（合并后转换）</option>
-      </select>
-    </div>
-    <div class="toolbar-row2">
+
+    <div class="toolbar-row toolbar-row2" id="dotsRow">
+      <span class="row-label">打印区分点</span>
       <label class="switch" id="dotField"
              title="合并后按源文件序号在页面角落打小黑点：奇数文件 1 点；偶数文件按「规则」决定打 3 点或不打点。仅“合并为 PDF”时生效。">
-        <input type="checkbox" id="dotCheck" checked> 区分点
+        <input type="checkbox" id="dotCheck" checked> 启用
       </label>
       <div class="field" id="dotSchemeField"
            title="打点规则：奇数文件恒为 1 点；偶数文件可打 3 点（防漏印）或者完全不打点">
         <span>规则</span>
         <select id="dotScheme">
-          <option value="odd1_even0" selected>奇数 1 点 · 偶数不标记</option>
-          <option value="odd1_even3">奇数 1 点 · 偶数 3 点</option>
+          <option value="odd1_even0" selected>第 1、3、5… 个文件 1 点，其余不标记</option>
+          <option value="odd1_even3">第 1、3、5… 个文件 1 点，第 2、4、6… 个文件 3 点</option>
         </select>
       </div>
       <div class="field" id="dotPosField" title="区分点所在角落（按页面朝向）">
@@ -106,7 +114,12 @@
           <option value="20">20mm</option>
         </select>
       </div>
-      <button id="btnGo">合并为 PDF</button>
+      <span class="row-hint">在页面角落打小黑点，用于打印后区分来源、防漏印</span>
+    </div>
+
+    <div class="toolbar-row toolbar-row3">
+      <span id="actionHint"></span>
+      <button id="btnGo">开始转换</button>
     </div>
   </div>
 
@@ -134,12 +147,12 @@
     <div id="resultNote"></div>
     <div id="outList"></div>
     <div id="resultActions">
-      <button class="btn-mini" id="btnSaveAll">全部下载</button>
+      <button class="btn-mini" id="btnSaveAll">全部保存</button>
       <button class="btn-mini" id="btnOpenDir">打开输出文件夹</button>
     </div>
   </div>
 
-  <footer>Word 渲染由本机引擎完成 · PDF 合并不经引擎、无损按页拼接 · 转换完成后先暂存，点击“下载”才保存到上方目录（默认下载文件夹）· v3.5</footer>
+  <footer>Word 渲染由本机引擎完成 · PDF 合并不经引擎、无损按页拼接 · 转换完成后先暂存，点击“保存”才保存到上方目录（默认下载文件夹）· v3.5</footer>
 </main>
 
 <div class="toast" id="toast"></div>

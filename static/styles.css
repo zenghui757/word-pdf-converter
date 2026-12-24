@@ -146,24 +146,39 @@
     padding: 7px 10px; font-size: 12.5px; outline: none;
   }
   #outRow input:focus { border-color: var(--accent); }
-  /* ---------- 操作栏 ---------- */
+  /* ---------- 操作栏：按「处理方式 / 打印区分点 / 开始转换」分区（不折叠） ---------- */
   #toolbar {
     margin-top: 24px;
     background: var(--panel);
     border: 1px solid var(--border);
     border-radius: var(--radius);
     padding: 16px 18px;
-    display: flex; flex-wrap: wrap; align-items: center; gap: 14px;
+    display: flex; flex-direction: column; align-items: stretch; gap: 14px;
+  }
+  #toolbar .toolbar-row {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 10px 14px;
   }
   #toolbar .toolbar-row2 {
-    flex: 1 0 100%;
-    display: flex; align-items: center; flex-wrap: wrap; gap: 12px 14px;
-    padding-top: 2px;
+    padding-top: 14px;
     border-top: 1px dashed var(--border);
   }
-  #toolbar .toolbar-row2 > * { flex-shrink: 0; }
-  #toolbar .toolbar-row2 .switch,
-  #toolbar .toolbar-row2 .field { white-space: nowrap; }
+  #toolbar .toolbar-row3 {
+    padding-top: 12px;
+    border-top: 1px dashed var(--border);
+    justify-content: space-between;
+  }
+  #toolbar .toolbar-row > * { flex-shrink: 0; }
+  #toolbar .toolbar-row .switch,
+  #toolbar .toolbar-row .field { white-space: nowrap; }
+  .row-label {
+    font-size: 12px; font-weight: 700; color: var(--text-dim);
+    min-width: 72px; letter-spacing: .02em;
+  }
+  .radio { display: flex; align-items: center; gap: 7px; font-size: 13.5px; cursor: pointer; }
+  .radio input { accent-color: var(--accent); width: 15px; height: 15px; cursor: pointer; }
+  .row-hint { flex-basis: 100%; font-size: 11.5px; color: var(--text-dim); line-height: 1.5; }
+  #actionHint { font-size: 12.5px; color: var(--text-dim); line-height: 1.5; }
+  .is-hidden { display: none !important; }
   .switch { display: flex; align-items: center; gap: 7px; font-size: 13.5px; cursor: pointer; }
   .switch.disabled { opacity: .38; pointer-events: none; }
   .switch input { accent-color: var(--accent); width: 15px; height: 15px; cursor: pointer; }
@@ -247,9 +262,10 @@
   .engine-box { flex-wrap: wrap; min-width: 0; max-width: 100%; }
   .engine-box select { max-width: 100%; }
   select, input, button { max-width: 100%; }
-  #toolbar .toolbar-row2 > * { flex-shrink: 1; min-width: 0; }
-  #toolbar .toolbar-row2 .switch,
-  #toolbar .toolbar-row2 .field { white-space: normal; }
+  #toolbar .toolbar-row > * { flex-shrink: 1; min-width: 0; }
+  #toolbar .toolbar-row .switch,
+  #toolbar .toolbar-row .field { white-space: normal; }
+  .row-label { min-width: 0; }
   #outRow { flex-wrap: wrap; }
   #outRow .out-label { white-space: normal; }
   .out-item { flex-wrap: wrap; }

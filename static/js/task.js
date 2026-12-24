@@ -41,11 +41,10 @@ export function initTask() {
     // 纯 PDF 队列（单独转出/合并）不需要渲染引擎
     const needEngine = state.files.some((f) => f.kind !== "pdf");
     if (needEngine && !engine) { showToast("未检测到可用引擎", true); return; }
-    const mergeCheck = $("mergeCheck");
-    const typeSelect = $("typeSelect");
+    const merging = $("modeMerge").checked;
     let mode;
-    if (!mergeCheck.checked) mode = "each_pdf";
-    else mode = typeSelect.value === "pdf" ? "merge_pdf" : "merge_docx";
+    if (!merging) mode = "each_pdf";
+    else mode = $("typeSelect").value === "pdf" ? "merge_pdf" : "merge_docx";
 
     state.busy = true;
     $("btnGo").disabled = true;

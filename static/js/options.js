@@ -1,5 +1,5 @@
 /**
- * options.js —— 操作栏状态（合并开关 / 输出类型 / 区分点参数）与按钮文案联动
+ * options.js —— 操作栏状态联动（处理方式 / 输出类型 / 区分点参数 / 结果摘要）
  *
  * 区分点设置会持久化到后端（config.json 的 marks 键），下次启动自动恢复。
  */
@@ -8,43 +8,51 @@ import { api } from "./api.js";
 import { state } from "./state.js";
 import { showToast } from "./ui.js";
 
+let dotDefaultTitle = "";
+
 function hasPdfFile() {
   return state.files.some((f) => f.kind === "pdf");
 }
 
-/** 根据当前队列与参数刷新各控件可用状态、按钮文案与提示 */
+/** 根据当前队列与参数刷新控件状态、区分点可用性与“开始转换”的结果摘要 */
 export function updateGoButton() {
-  const mergeCheck = $("mergeCheck");
+  const merging = $("modeMerge").checked;
   const typeSelect = $("typeSelect");
-  const nameField = $("nameField");
-  const typeField = $("typeField");
-  const btnGo = $("btnGo");
-
-  const merging = mergeCheck.checked;
   const hasPdf = hasPdfFile();
-  nameField.classList.toggle("disabled", !merging);
-  typeField.classList.toggle("disabled", !merging);
+
+  // 仅“合并为一份”时需要选择输出类型与文件名
+  $("typeField").classList.toggle("is-hidden", !merging);
+  $("nameField").classList.toggle("is-hidden", !merging);
+
   // 队列中含 PDF 时不允许输出 DOCX（PDF 无法反向合并为 Word 文档）
-  typeSelect.options[0].disabled = hasPdf;
+  const docxOpt = typeSelect.querySelector('option[value="docx"]');
+  if (docxOpt) docxOpt.disabled = hasPdf;
   if (hasPdf && typeSelect.value === "docx") {
     typeSelect.value = "pdf";
     showToast("队列中包含 PDF，输出类型已切换为 PDF", true);
   }
-  // 区分点只对“合并为 PDF”有意义（DOCX 出的是 Word 文件，不打点）
+
+  // 区分点只对“合并为一份 + 类型 PDF”有意义（DOCX 不打点、分别输出也不打点）
   const dotsOn = merging && typeSelect.value === "pdf";
   ["dotField", "dotSchemeField", "dotPosField", "dotSizeField", "dotInsetField"]
     .forEach((id) => $(id).classList.toggle("disabled", !dotsOn));
-  $("dotField").title = dotsOn
-    ? "合并后按源文件序号在页面角落打小黑点：第 1、3、5… 个文件 1 点，" +
-      "第 2、4、6… 个文件 3 点"
-    : "仅“合并为一份 + 类型 PDF”时可用";
-  btnGo.textContent = merging
-    ? (typeSelect.value === "pdf" ? "合并为 PDF" : "合并为 DOCX")
-    : "全部转为 PDF";
-  if (!merging && hasPdf && state.files.length &&
-      state.files.every((f) => f.kind === "pdf")) {
-    btnGo.textContent = "全部转出 PDF（拷贝）";
+  $("dotField").title = dotsOn ? dotDefaultTitle : "仅“合并为一份 + 类型 PDF”时可用";
+
+  // 主按钮固定“开始转换”，这里用一句话说明本次会做什么
+  const n = state.files.length;
+  let hint = "";
+  if (n > 0) {
+    if (merging) {
+      hint = typeSelect.value === "pdf"
+        ? `将 ${n} 个文件合并为 1 个 PDF`
+        : `将 ${n} 个文件合并为 1 个 DOCX`;
+    } else if (state.files.every((f) => f.kind === "pdf")) {
+      hint = `将 ${n} 个 PDF 原样复制输出`;
+    } else {
+      hint = `将 ${n} 个文件分别转为 PDF`;
+    }
   }
+  $("actionHint").textContent = hint;
 }
 
 function applyMarkSettings(m) {
@@ -80,9 +88,13 @@ function saveMarksSettings() {
 }
 
 export function initOptions() {
-  $("mergeCheck").addEventListener("change", updateGoButton);
-  $("typeSelect").addEventListener("change", updateGoButton);
-  ["dotScheme", "dotPos", "dotSize", "dotInset"]
-    .forEach((id) => $(id).addEventListener("change", saveMarksSettings));
+  dotDefaultTitle = $("dotField").getAttribute("title") || "";
+
+  ["modeMerge", "modeEach", "typeSelect"].forEach((id) => {
+    $(id).addEventListener("change", updateGoButton);
+  });
+  ["dotScheme", "dotPos", "dotSize", "dotInset"].forEach((id) => {
+    $(id).addEventListener("change", saveMarksSettings);
+  });
   loadMarkSettings();
 }
