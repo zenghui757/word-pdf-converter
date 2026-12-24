@@ -158,6 +158,18 @@ def _save_output_dir(config_path, output_dir):
     _save_config(config_path, {"output_dir": output_dir})
 
 
+# ---- 系统“选择输出文件夹”对话框标题（随界面语言变化）----
+FOLDER_DIALOG_TITLES = {
+    "zh-CN": "选择输出文件夹",
+    "zh-TW": "選擇輸出資料夾",
+    "en": "Choose output folder",
+    "ja": "出力フォルダーを選択",
+    "ko": "출력 폴더 선택",
+    "es": "Elegir carpeta de salida",
+    "ru": "Выберите папку вывода",
+}
+
+
 # ---- 区分点设置的默认值与校验（持久化到 config.json 的 marks 键）----
 DEFAULT_MARKS = {
     "scheme": MARK_SCHEME_DEFAULT,
@@ -894,8 +906,11 @@ class _Handler(BaseHTTPRequestHandler):
             try:
                 init = self.app.out_dir \
                     if os.path.isdir(self.app.out_dir) else None
+                ui_lang = self.headers.get("X-UILang") or "zh-CN"
+                dialog_title = FOLDER_DIALOG_TITLES.get(
+                    ui_lang, FOLDER_DIALOG_TITLES["zh-CN"])
                 path = filedialog.askdirectory(
-                    parent=root, title="选择输出文件夹", initialdir=init)
+                    parent=root, title=dialog_title, initialdir=init)
             finally:
                 root.destroy()
             if not path:

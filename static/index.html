@@ -413,7 +413,12 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="/static/i18n-zh-tw.js"></script>
+<script src="/static/locales/en.js"></script>
+<script src="/static/locales/ja.js"></script>
+<script src="/static/locales/ko.js"></script>
+<script src="/static/locales/es.js"></script>
+<script src="/static/locales/ru.js"></script>
+<script src="/static/locales/zh-tw.js"></script>
 <script src="/static/i18n.js"></script>
 <script>
 (function () {
@@ -441,17 +446,28 @@
   var currentTask = null;   // 最近一次完成的任务（暂存结果）
 
   // ---------- 工具 ----------
+  function escHtml(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
   function fmtSize(n) {
     if (n < 1024) return n + " B";
     if (n < 1048576) return (n / 1024).toFixed(1) + " KB";
     return (n / 1048576).toFixed(1) + " MB";
   }
   var toastTimer = null;
+  function trText(text) {
+    return window.WPC_I18N ? window.WPC_I18N.tr(text) : text;
+  }
   function showToast(msg, isErr) {
-    toast.textContent = msg;
+    toast.textContent = trText(msg);
     toast.className = "toast show" + (isErr ? " error" : "");
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { toast.className = "toast"; }, 2600);
+  }
+  function setProgressMsg(text) {
+    progressMsg.textContent = trText(text || "");
   }
   // 会话令牌：由服务端渲染页面时注入（每次启动重新生成），写请求自动带上。
   var CSRF_TOKEN = "__CSRF_TOKEN__";
@@ -459,6 +475,7 @@
     opts = opts || {};
     var headers = new Headers(opts.headers || {});
     headers.set("X-CSRF-Token", CSRF_TOKEN);
+    headers.set("X-UILang", window.WPC_I18N ? WPC_I18N.getLang() : "zh-CN");
     opts.headers = headers;
     return fetch(url, opts).then(function (r) { return r.json(); });
   }
@@ -776,7 +793,7 @@
     resultBox.style.display = "none";
     progressBox.style.display = "block";
     progressBar.style.width = "0%";
-    progressMsg.textContent = "任务已提交，正在启动引擎…";
+    setProgressMsg("任务已提交，正在启动引擎…");
 
     api("/api/convert", {
       method: "POST",
@@ -812,18 +829,18 @@
         var t = res.task;
         var pct = t.total ? Math.round(t.done / t.total * 100) : 0;
         progressBar.style.width = pct + "%";
-        progressMsg.textContent = t.message || "";
+        setProgressMsg(t.message || "");
         if (t.status === "done") {
           clearInterval(timer);
           busy = false; btnGo.disabled = false;
           progressBar.style.width = "100%";
-          progressMsg.textContent = "完成";
+          setProgressMsg("完成");
           showResult(t);
         } else if (t.status === "error") {
           clearInterval(timer);
           busy = false; btnGo.disabled = false;
           showToast(t.error || "处理失败", true);
-          progressMsg.textContent = "失败：" + (t.error || "");
+          setProgressMsg("失败：" + (t.error || ""));
         }
       }).catch(function () { /* 忽略单次轮询失败 */ });
     }, 600);
@@ -840,29 +857,34 @@
     var inset = task.marks.inset_mm ? String(task.marks.inset_mm) : "6";
     var even0 = task.marks.scheme === "odd1_even0";
     var rule = even0
-      ? "第 1、3、5… 个文件 1 点，偶数文件不打点"
-      : "第 1、3、5… 个文件 1 点，第 2、4、6… 个文件 3 点";
+      ? "打点规则：第 1、3、5… 个文件 1 点，偶数文件不打点"
+      : "打点规则：第 1、3、5… 个文件 1 点，第 2、4、6… 个文件 3 点";
     var tail = even0
-      ? "只改奇数文件的页面，偶数文件原样保留）。"
-      : "横向页已统一转成竖版，点位固定在纸张同一位置）。";
-    return '<br><span class="dim">🔖 已按源文件序号加区分点：' + rule +
-      "（" + cornerName(task.marks.corner) + "，点大小 " + size +
-      "mm，距纸边 " + inset + "mm；" + tail + "</span>";
+      ? "只改奇数文件的页面，偶数文件原样保留"
+      : "横向页面已统一转成竖版，点位固定在纸张同一位置";
+    return '<div class="dim" style="margin-top:6px">' +
+      "<div>🔖 已按源文件序号加区分点</div>" +
+      "<div>" + rule + "</div>" +
+      "<div>位置：" + cornerName(task.marks.corner) +
+      "，点大小 " + escHtml(size) + "mm，距纸边 " + escHtml(inset) + "mm</div>" +
+      "<div>" + tail + "</div>" +
+      "</div>";
   }
 
   function showResult(task) {
     currentTask = task;
     outList.innerHTML = "";
     resultNote.innerHTML =
-      "📦 文件已生成，<b>暂存在本工具中</b>（还没有保存到输出目录）。<br>" +
-      '<span class="dim">点击下方“下载”后，才会保存到：<b>' +
-      (outDirNow || "") + "</b>；暂存文件在工具退出时自动清理。</span>" +
+      "<div>📦 文件已生成，暂存在本工具中（还没有保存到输出目录）。</div>" +
+      '<div class="dim">点击下方“下载”后，才会保存到：</div>' +
+      '<div class="dim"><b>' + escHtml(outDirNow || "") + "</b></div>" +
+      '<div class="dim">暂存文件在工具退出时自动清理。</div>' +
       marksLegend(task);
     task.outputs.forEach(function (o, idx) {
       var item = document.createElement("div");
       item.className = "out-item";
       item.innerHTML =
-        "<span>📦</span><span>" + o.name + "</span>" +
+        "<span>📦</span><span>" + escHtml(o.name) + "</span>" +
         '<span class="size">' + fmtSize(o.size) + '</span>' +
         '<span class="saved"></span>' +
         '<button class="btn-mini" data-idx="' + idx + '">下载</button>';
@@ -927,9 +949,9 @@
       showToast(notSaved ? "下载完成" : "全部文件已保存到输出目录");
       if (outDirNow) {
         resultNote.innerHTML =
-          "✅ 已保存到：<b>" + outDirNow + "</b><br>" +
-          '<span class="dim">可点击“打开输出文件夹”查看；' +
-          "文件可直接使用，不会再自动另存到别处。</span>" +
+          "<div>✅ 已保存到：</div>" +
+          "<div><b>" + escHtml(outDirNow) + "</b></div>" +
+          '<div class="dim">可点击“打开输出文件夹”查看；文件可直接使用，不会再自动另存到别处。</div>' +
           marksLegend(task);
       }
     }).catch(function (e) {
@@ -1049,8 +1071,14 @@
   }
 
   function showInstallLog(lines, fallback) {
-    var text = (lines && lines.length) ? lines.join("\n") : (fallback || "");
-    installLog.textContent = text;
+    // 逐行写入 DOM，由 i18n 适配层按行翻译（切换语言时也能重新翻译）
+    var arr = (lines && lines.length) ? lines : [fallback || ""];
+    installLog.innerHTML = "";
+    arr.forEach(function (line) {
+      var row = document.createElement("div");
+      row.textContent = line || " ";
+      installLog.appendChild(row);
+    });
     installLog.style.display = "block";
     installLog.scrollTop = installLog.scrollHeight;
   }
@@ -1077,11 +1105,12 @@
   });
 
   btnUninstall.addEventListener("click", function () {
-    if (!window.confirm(
-      "确定要卸载吗？\n\n" +
+    var confirmMsg = "确定要卸载吗？\n\n" +
       "将删除：桌面 / 开始菜单快捷方式、系统卸载登记项、配置与缓存。\n" +
       "程序文件与 Python 依赖会保留（要彻底删除，请关掉程序后运行" +
-      "「一键卸载.bat」）。")) return;
+      "「一键卸载.bat」）。";
+    if (window.WPC_I18N) confirmMsg = window.WPC_I18N.t(confirmMsg);
+    if (!window.confirm(confirmMsg)) return;
     btnInstall.disabled = true;
     btnUninstall.disabled = true;
     showInstallLog(["正在卸载…"], "");

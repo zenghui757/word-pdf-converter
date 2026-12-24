@@ -44,10 +44,27 @@ engine.py       Word/WPS COM 引擎池：探测、转换、退出
 pdftools.py     PDF 合并、书签、角标、页面操作（pypdf）
 installer.py    一键安装 / 卸载：快捷方式、注册表登记
 static/         单页前端（无构建、无外部依赖）
+  index.html    页面结构 + 交互逻辑
+  i18n.js       多语言引擎：查词、模板变量匹配、DOM 适配、语言切换事件
+  locales/      各语言词表（en / ja / ko / es / ru / zh-tw，每种语言一个文件）
 ```
 
 线程模型：HTTP 处理器**从不直接碰 COM**，所有引擎调用投递到唯一的 `Worker` 线程，
 该线程 `CoInitialize()` 后持有引擎池 —— 规避 STA 跨线程报错。
+
+## 多语言
+
+界面支持 7 种语言：简体中文、繁體中文、English、日本語、한국어、Español、Русский
+（顶栏右侧切换，选择保存在浏览器 `localStorage` 的 `wpc_lang`）。
+
+- 词表在 `static/locales/<lang>.js`，**键是简体中文原文**，值为对应语言译文；
+  `{x}`、`{corner}` 等为模板变量，`i18n.js` 会按词条自动生成匹配规则。
+- 界面静态文本由 DOM 适配层自动翻译（文本节点 + `title` / `placeholder` / `aria-label`），
+  动态文案与后端返回的中文消息（进度、错误、安装日志）由 `WPC_I18N.tr(text)` 整句/模板翻译，
+  模板变量还会递归翻译（例如「位置：左下角…」里的角落名、嵌套错误原因）。
+- 新增语言：在 `locales/` 新建 `<code>.js`（沿用中文键），在 `i18n.js` 的 `LANGS` / `DICTS`
+  中登记该语言即可；语言下拉框自动生成。
+- 繁体词表由简体键经 `zhconv` 转换生成；英文为缺失词条时的兜底。
 
 ## HTTP 接口
 
